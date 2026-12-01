@@ -217,8 +217,6 @@ unset($_SESSION['contact_msg']);
 
         .hero-slider .swiper-button-prev:hover,
         .hero-slider .swiper-button-next:hover {
-            background: rgba(2, 132, 199, 0.9);
-            border-color: rgba(255, 255, 255, 0.8);
             transform: scale(1.06);
         }
 
@@ -432,7 +430,7 @@ unset($_SESSION['contact_msg']);
 
 
     <!-- Dynamic Search Section -->
-    <section class="relative z-30 -mt-16 px-4">
+    <section class="relative z-30 -mt-10 px-4">
         <div class="max-w-[95%] mx-auto">
             <div class="bg-white/95 backdrop-blur-xl rounded-[2.5rem] shadow-2xl p-3 md:p-6 border border-white/20">
                 <?php
@@ -724,25 +722,28 @@ unset($_SESSION['contact_msg']);
     </section>
 
     <!-- Why Choose Us / About Us -->
-    <section id="about" class="py-24 bg-white">
+    <section id="about" class="relative overflow-hidden bg-slate-50 py-16 md:py-24">
+        <div class="pointer-events-none absolute -left-24 top-12 h-72 w-72 rounded-full bg-sky-100/70 blur-3xl"></div>
+        <div class="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-indigo-100/60 blur-3xl"></div>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
-                <div class="relative">
-                    <div
-                        class="absolute -top-4 -left-4 w-72 h-72 bg-brand-100 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob pointer-events-none">
-                    </div>
-                    <div
-                        class="absolute -bottom-4 -right-4 w-72 h-72 bg-purple-100 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob animation-delay-2000 pointer-events-none">
-                    </div>
-                    <img src="<?= htmlspecialchars($aboutImage, ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($aboutTitle, ENT_QUOTES, 'UTF-8') ?>" class="relative rounded-2xl shadow-2xl z-10">
-
+            <div class="relative grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
+                <div class="lg:col-span-6">
+                    <img src="<?= htmlspecialchars($aboutImage, ENT_QUOTES, 'UTF-8') ?>"
+                        alt="<?= htmlspecialchars($aboutTitle, ENT_QUOTES, 'UTF-8') ?>"
+                        class="h-[320px] w-full rounded-2xl object-contain sm:h-[420px] lg:h-[520px]">
                 </div>
-                <div class="text-<?= htmlspecialchars($aboutAlignment, ENT_QUOTES, 'UTF-8') ?>">
 
-                    <h2 style="color: <?= htmlspecialchars($aboutTitleColor, ENT_QUOTES, 'UTF-8') ?>; font-family: <?= htmlspecialchars($aboutTitleFont, ENT_QUOTES, 'UTF-8') ?>; font-size: clamp(<?= max(20, (int) round($aboutTitleSize * 0.72)) ?>px, 3.2vw, <?= $aboutTitleSize ?>px)" class="<?= $aboutTitleWeight ?> <?= $aboutTitleStyle ?> mt-2 mb-6 break-words">
-                        <?= htmlspecialchars($aboutTitle, ENT_QUOTES, 'UTF-8') ?></h2>
-                    <p style="color: <?= htmlspecialchars($aboutContentColor, ENT_QUOTES, 'UTF-8') ?>; font-family: <?= htmlspecialchars($aboutContentFont, ENT_QUOTES, 'UTF-8') ?>; font-size: <?= $aboutContentSize ?>px" class="<?= $aboutContentWeight ?> <?= $aboutContentStyle ?> mb-8 leading-relaxed whitespace-pre-line"><?= htmlspecialchars($aboutContent, ENT_QUOTES, 'UTF-8') ?></p>
-
+                <div class="lg:col-span-6">
+                    <div class="rounded-[2rem] border border-white/80 bg-white/90 p-6 shadow-xl shadow-slate-900/5 backdrop-blur sm:p-8 md:p-10 lg:p-12">
+                        <h2 style="color: <?= htmlspecialchars($aboutTitleColor, ENT_QUOTES, 'UTF-8') ?>; font-family: <?= htmlspecialchars($aboutTitleFont, ENT_QUOTES, 'UTF-8') ?>; font-size: clamp(<?= max(20, (int) round($aboutTitleSize * 0.72)) ?>px, 3.2vw, <?= $aboutTitleSize ?>px)"
+                            class="<?= $aboutTitleWeight ?> <?= $aboutTitleStyle ?> mb-5 break-words leading-tight tracking-tight text-<?= htmlspecialchars($aboutAlignment, ENT_QUOTES, 'UTF-8') ?>">
+                            <?= htmlspecialchars($aboutTitle, ENT_QUOTES, 'UTF-8') ?>
+                        </h2>
+                        <p style="color: <?= htmlspecialchars($aboutContentColor, ENT_QUOTES, 'UTF-8') ?>; font-family: <?= htmlspecialchars($aboutContentFont, ENT_QUOTES, 'UTF-8') ?>; font-size: <?= $aboutContentSize ?>px"
+                            class="<?= $aboutContentWeight ?> <?= $aboutContentStyle ?> leading-relaxed whitespace-pre-line text-<?= htmlspecialchars($aboutAlignment, ENT_QUOTES, 'UTF-8') ?>">
+                            <?= htmlspecialchars($aboutContent, ENT_QUOTES, 'UTF-8') ?>
+                        </p>
+                    </div>
                 </div>
             </div>
         </div>
