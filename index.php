@@ -5,6 +5,34 @@ require_once 'includes/site_branding.php';
 session_start();
 
 $siteBranding = get_site_branding($pdo);
+$aboutSettings = $pdo->query(
+    'SELECT about_title, about_content, about_image, about_title_color, about_content_color, about_alignment, about_title_font, about_content_font, about_title_size, about_content_size, about_title_bold, about_title_italic, about_content_bold, about_content_italic FROM site_settings WHERE id = 1'
+)->fetch(PDO::FETCH_ASSOC) ?: [];
+$aboutTitle = trim((string) ($aboutSettings['about_title'] ?? '')) ?: 'A Better Way to Find Your Next Home';
+$aboutContent = trim((string) ($aboutSettings['about_content'] ?? '')) ?: 'At ' . $siteBranding['site_name'] . ', we help people find a home that fits their needs. Contact our team to learn more about our properties and services.';
+$aboutImage = (string) ($aboutSettings['about_image'] ?? 'assets/images/house.jpg');
+$aboutTitleColor = is_string($aboutSettings['about_title_color'] ?? null) && preg_match('/^#[0-9a-fA-F]{6}$/', $aboutSettings['about_title_color']) ? $aboutSettings['about_title_color'] : '#111827';
+$aboutContentColor = is_string($aboutSettings['about_content_color'] ?? null) && preg_match('/^#[0-9a-fA-F]{6}$/', $aboutSettings['about_content_color']) ? $aboutSettings['about_content_color'] : '#111827';
+$aboutAlignment = in_array($aboutSettings['about_alignment'] ?? '', ['left', 'center', 'right'], true) ? $aboutSettings['about_alignment'] : 'left';
+$aboutFonts = [
+    'outfit' => '"Outfit", sans-serif',
+    'arial' => 'Arial, sans-serif',
+    'georgia' => 'Georgia, serif',
+    'verdana' => 'Verdana, sans-serif',
+    'mono' => 'monospace',
+    'sans' => 'Arial, sans-serif',
+    'serif' => 'Georgia, serif',
+];
+$aboutTitleFont = $aboutFonts[$aboutSettings['about_title_font'] ?? ''] ?? $aboutFonts['serif'];
+$aboutContentFont = $aboutFonts[$aboutSettings['about_content_font'] ?? ''] ?? $aboutFonts['sans'];
+$aboutTitleSize = filter_var($aboutSettings['about_title_size'] ?? null, FILTER_VALIDATE_INT);
+$aboutTitleSize = $aboutTitleSize !== false && $aboutTitleSize >= 20 && $aboutTitleSize <= 56 ? $aboutTitleSize : 36;
+$aboutContentSize = filter_var($aboutSettings['about_content_size'] ?? null, FILTER_VALIDATE_INT);
+$aboutContentSize = $aboutContentSize !== false && $aboutContentSize >= 12 && $aboutContentSize <= 24 ? $aboutContentSize : 16;
+$aboutTitleWeight = (int) ($aboutSettings['about_title_bold'] ?? 1) === 1 ? 'font-bold' : 'font-normal';
+$aboutTitleStyle = (int) ($aboutSettings['about_title_italic'] ?? 0) === 1 ? 'italic' : 'not-italic';
+$aboutContentWeight = (int) ($aboutSettings['about_content_bold'] ?? 0) === 1 ? 'font-bold' : 'font-normal';
+$aboutContentStyle = (int) ($aboutSettings['about_content_italic'] ?? 0) === 1 ? 'italic' : 'not-italic';
 $companyContactStmt = $pdo->query("SELECT phone FROM admins WHERE id = 1");
 $companyContact = $companyContactStmt->fetch(PDO::FETCH_ASSOC) ?: [];
 $companyPhone = trim((string) ($companyContact['phone'] ?? ''));
@@ -161,12 +189,81 @@ unset($_SESSION['contact_msg']);
             background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.2) 50%, rgba(0, 0, 0, 0.4) 100%);
         }
 
-        .swiper-slide {
-            transition: transform 10s ease;
+        .hero-slider .swiper-button-prev,
+        .hero-slider .swiper-button-next {
+            width: 3rem;
+            height: 3rem;
+            margin-top: 0;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            border-radius: 9999px;
+            background: rgba(15, 23, 42, 0.5);
+            color: #fff;
+            backdrop-filter: blur(12px);
+            transition: background-color 160ms ease, transform 160ms ease, border-color 160ms ease;
         }
 
-        .swiper-slide-active {
-            transform: scale(1.05);
+        .hero-slider .swiper-button-prev {
+            left: max(1rem, calc((100vw - 80rem) / 2));
+        }
+
+        .hero-slider .swiper-button-next {
+            right: max(1rem, calc((100vw - 80rem) / 2));
+        }
+
+        .hero-slider .swiper-button-prev::after,
+        .hero-slider .swiper-button-next::after {
+            content: none;
+        }
+
+        .hero-slider .swiper-button-prev:hover,
+        .hero-slider .swiper-button-next:hover {
+            background: rgba(2, 132, 199, 0.9);
+            border-color: rgba(255, 255, 255, 0.8);
+            transform: scale(1.06);
+        }
+
+        .hero-slider .swiper-button-prev:focus-visible,
+        .hero-slider .swiper-button-next:focus-visible {
+            outline: 3px solid #fff;
+            outline-offset: 3px;
+        }
+
+        .hero-slider .swiper-pagination {
+            bottom: 1.5rem;
+        }
+
+        .hero-slider .swiper-pagination-bullet {
+            width: 0.55rem;
+            height: 0.55rem;
+            background: #fff;
+            opacity: 0.65;
+            transition: width 180ms ease, opacity 180ms ease;
+        }
+
+        .hero-slider .swiper-pagination-bullet-active {
+            width: 1.5rem;
+            border-radius: 9999px;
+            opacity: 1;
+        }
+
+        @media (max-width: 640px) {
+            .hero-slider .swiper-button-prev,
+            .hero-slider .swiper-button-next {
+                width: 2.625rem;
+                height: 2.625rem;
+            }
+
+            .hero-slider .swiper-button-prev {
+                left: 0.75rem;
+            }
+
+            .hero-slider .swiper-button-next {
+                right: 0.75rem;
+            }
+
+            .hero-slider .swiper-pagination {
+                bottom: 1rem;
+            }
         }
 
         /* Custom scrollbar */
@@ -274,16 +371,6 @@ unset($_SESSION['contact_msg']);
                             </svg>
                         </a>
                     <?php endif; ?>
-                    <div class="md:hidden">
-                        <a href="#properties"
-                            class="flex flex-row items-center gap-2 py-2 px-4 bg-brand-50 rounded-xl text-brand-600 active:scale-95 transition-all border border-brand-100 whitespace-nowrap">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
-                                    d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                            </svg>
-                            <span class="text-[10px] font-black uppercase tracking-widest leading-none">Houses</span>
-                        </a>
-                    </div>
                 </div>
             </div>
         </div>
@@ -292,7 +379,7 @@ unset($_SESSION['contact_msg']);
     <!-- Hero Section with Slider -->
     <div class="relative h-[50vh] md:h-screen w-full overflow-hidden">
         <!-- Swiper -->
-        <div class="swiper mySwiper h-full w-full">
+        <div class="swiper mySwiper hero-slider h-full w-full">
             <div class="swiper-wrapper">
                 <?php
                 $stmt_sliders = $pdo->query("SELECT * FROM sliders WHERE is_active = 1 ORDER BY created_at DESC");
@@ -326,9 +413,19 @@ unset($_SESSION['contact_msg']);
                 ?>
             </div>
             <!-- Pagination/Nav -->
-            <div class="swiper-pagination"></div>
-            <div class="swiper-button-next text-white hover:text-brand-400 transition-colors"></div>
-            <div class="swiper-button-prev text-white hover:text-brand-400 transition-colors"></div>
+            <?php if (count($sliders) > 1): ?>
+                <div class="swiper-pagination" aria-label="Choose a slide"></div>
+                <button type="button" class="swiper-button-prev" aria-label="Previous slide">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                        <path d="m15 18-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" />
+                    </svg>
+                </button>
+                <button type="button" class="swiper-button-next" aria-label="Next slide">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                        <path d="m9 18 6-6-6-6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" />
+                    </svg>
+                </button>
+            <?php endif; ?>
         </div>
     </div>
 
@@ -456,13 +553,8 @@ unset($_SESSION['contact_msg']);
 
             <div class="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 xl:gap-6">
                 <?php
-                $sql = "SELECT p.*, 
-                               a.email as owner_email,
-                               a.phone as owner_phone,
-                               a.whatsapp as owner_whatsapp,
-                               a.telegram as owner_telegram
-                        FROM properties p 
-                        LEFT JOIN admins a ON a.id = 1
+                $sql = "SELECT p.*
+                        FROM properties p
                         WHERE p.is_active = 1";
                 $params = [];
 
@@ -594,55 +686,6 @@ unset($_SESSION['contact_msg']);
                                 </div>
                             </div>
 
-                            <!-- Contact Info (Always Visible) -->
-                            <div class="mt-4 sm:mt-6 pt-4 sm:pt-6 border-t border-gray-100">
-                                <div class="flex justify-center gap-2 sm:gap-3">
-                                    <?php if (!empty($prop['owner_phone'])): ?>
-                                        <a href="tel:<?= str_replace([' ', '-', '(', ')'], '', $prop['owner_phone']) ?>"
-                                            title="Call"
-                                            class="flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 bg-brand-50 text-brand-600 hover:bg-brand-600 hover:text-white rounded-xl transition-all duration-300 border border-brand-100/50 flex-shrink-0">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                    d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                                            </svg>
-                                        </a>
-                                    <?php endif; ?>
-
-                                    <a href="mailto:<?= $prop['owner_email'] ?>?subject=Inquiry: <?= urlencode($prop['title']) ?>"
-                                        title="Email"
-                                        class="flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white rounded-xl transition-all duration-300 border border-blue-100/50 flex-shrink-0">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                                        </svg>
-                                    </a>
-
-                                    <?php if (!empty($prop['owner_whatsapp'])):
-                                        $wa_link = (strpos($prop['owner_whatsapp'], 'http') === 0) ? $prop['owner_whatsapp'] : 'https://wa.me/' . str_replace(['+', ' ', '-', '(', ')'], '', $prop['owner_whatsapp']);
-                                        ?>
-                                        <a href="<?= $wa_link ?>" target="_blank" title="WhatsApp"
-                                            class="flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 bg-green-50 text-green-600 hover:bg-green-600 hover:text-white rounded-xl transition-all duration-300 border border-green-100/50 flex-shrink-0">
-                                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                                                <path
-                                                    d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.435-9.89 9.886-.001 2.225.68 4.391 1.968 6.158l-.983 3.591 3.505-.919zM17.401 14.382c-.31-.155-1.829-.903-2.112-1.006-.282-.103-.488-.155-.694.155-.205.31-.796 1.006-.976 1.212-.18.206-.361.232-.671.077-.31-.155-1.308-.482-2.491-1.537-.919-.82-1.54-1.832-1.72-2.142-.18-.31-.019-.477.136-.631.139-.139.31-.361.464-.541.155-.181.206-.31.31-.515.103-.206.052-.387-.026-.541-.077-.155-.694-1.676-.951-2.293-.25-.609-.504-.526-.693-.536l-.587-.01c-.206 0-.541.077-.824.387-.282.31-1.08 1.057-1.08 2.578 0 1.52 1.107 2.99 1.262 3.196.155.206 2.178 3.325 5.276 4.662.737.318 1.313.508 1.761.649.741.235 1.415.201 1.947.122.593-.088 1.829-.748 2.086-1.47.257-.721.257-1.34.181-1.47-.077-.13-.284-.206-.593-.361z" />
-                                            </svg>
-                                        </a>
-                                    <?php endif; ?>
-
-                                    <?php if (!empty($prop['owner_telegram'])):
-                                        $tg_link = (strpos($prop['owner_telegram'], 'http') === 0) ? $prop['owner_telegram'] : 'https://t.me/' . str_replace(['@'], '', $prop['owner_telegram']);
-                                        ?>
-                                        <a href="<?= $tg_link ?>" target="_blank" title="Telegram"
-                                            class="flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 bg-sky-50 text-sky-600 hover:bg-sky-600 hover:text-white rounded-xl transition-all duration-300 border border-sky-100/50 flex-shrink-0">
-                                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                                                <path
-                                                    d="M20.665 3.717l-17.73 6.837c-1.213.486-1.205 1.161-.222 1.462l4.552 1.42 1.566 4.802c.188.518.093.722.613.722.4 0 .584-.183.805-.403l2.215-2.152 4.607 3.403c.848.467 1.457.227 1.668-.785l3.024-14.25c.309-1.239-.473-1.8-1.282-1.432z" />
-                                            </svg>
-                                        </a>
-                                    <?php endif; ?>
-                                </div>
-                            </div>
-
                             <a href="property_details.php?id=<?php echo $prop['id']; ?>"
                                 class="w-full block text-center py-3 bg-blue-900 text-white font-bold rounded-xl hover:bg-brand-600 transition-all duration-300 mt-4">
                                 View Details
@@ -691,111 +734,15 @@ unset($_SESSION['contact_msg']);
                     <div
                         class="absolute -bottom-4 -right-4 w-72 h-72 bg-purple-100 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob animation-delay-2000 pointer-events-none">
                     </div>
-                    <img src="assets/images/house.jpg" alt="Interior" class="relative rounded-2xl shadow-2xl z-10">
+                    <img src="<?= htmlspecialchars($aboutImage, ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($aboutTitle, ENT_QUOTES, 'UTF-8') ?>" class="relative rounded-2xl shadow-2xl z-10">
 
                 </div>
-                <div>
+                <div class="text-<?= htmlspecialchars($aboutAlignment, ENT_QUOTES, 'UTF-8') ?>">
 
-                    <h2 class="text-xl md:text-4xl font-serif font-bold text-gray-900 mt-2 mb-6 whitespace-nowrap">
-                        A Better Way to Find Your Next Home</h2>
-                    <p class="text-black mb-8 leading-relaxed">
-                        At <?= htmlspecialchars($siteBranding['site_name']) ?>, we don't just sell houses; we curate lifestyles. With nearly two decades of
-                        expertise in the international luxury market, we've dedicated ourselves to connecting visionary
-                        individuals with extraordinary spaces that inspire.
-                    </p>
+                    <h2 style="color: <?= htmlspecialchars($aboutTitleColor, ENT_QUOTES, 'UTF-8') ?>; font-family: <?= htmlspecialchars($aboutTitleFont, ENT_QUOTES, 'UTF-8') ?>; font-size: clamp(<?= max(20, (int) round($aboutTitleSize * 0.72)) ?>px, 3.2vw, <?= $aboutTitleSize ?>px)" class="<?= $aboutTitleWeight ?> <?= $aboutTitleStyle ?> mt-2 mb-6 break-words">
+                        <?= htmlspecialchars($aboutTitle, ENT_QUOTES, 'UTF-8') ?></h2>
+                    <p style="color: <?= htmlspecialchars($aboutContentColor, ENT_QUOTES, 'UTF-8') ?>; font-family: <?= htmlspecialchars($aboutContentFont, ENT_QUOTES, 'UTF-8') ?>; font-size: <?= $aboutContentSize ?>px" class="<?= $aboutContentWeight ?> <?= $aboutContentStyle ?> mb-8 leading-relaxed whitespace-pre-line"><?= htmlspecialchars($aboutContent, ENT_QUOTES, 'UTF-8') ?></p>
 
-                    <!-- Company service steps -->
-                    <div class="space-y-6">
-                        <div class="flex items-start gap-4">
-                            <div
-                                class="h-10 w-10 rounded-full bg-brand-50 flex items-center justify-center text-brand-600 font-bold flex-shrink-0">
-                                1</div>
-                            <div>
-                                <h4 class="font-bold text-gray-900">Explore Properties</h4>
-                                <p class="text-sm text-black">Browse homes selected and managed by our company.</p>
-                            </div>
-                        </div>
-
-                        <div class="flex items-start gap-4">
-                            <div
-                                class="h-10 w-10 rounded-full bg-brand-50 flex items-center justify-center text-brand-600 font-bold flex-shrink-0">
-                                2</div>
-                            <div>
-                                <h4 class="font-bold text-gray-900">Talk With Our Team</h4>
-                                <p class="text-sm text-black">Ask questions or tell us what you are looking for.</p>
-                            </div>
-                        </div>
-
-                        <div class="flex items-start gap-4">
-                            <div
-                                class="h-10 w-10 rounded-full bg-brand-50 flex items-center justify-center text-brand-600 font-bold flex-shrink-0">
-                                3</div>
-                            <div>
-                                <h4 class="font-bold text-gray-900">Arrange a Viewing</h4>
-                                <p class="text-sm text-black">Our team will help coordinate the next steps.</p>
-                            </div>
-                        </div>
-                    </div>
-
-
-                    <!-- Action Buttons -->
-                    <div class="mt-10">
-                        <a href="#contact"
-                            class="inline-flex items-center gap-2 bg-brand-600 text-white px-8 py-4 rounded-full font-bold hover:bg-brand-700 transition-all shadow-lg shadow-brand-500/20 transform hover:-translate-y-1">
-                            Contact Our Team
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                            </svg>
-                        </a>
-                    </div>
-
-                    <div class="space-y-6">
-                        <div class="flex items-start gap-4">
-                            <div
-                                class="flex-shrink-0 w-12 h-12 rounded-full bg-brand-50 flex items-center justify-center text-brand-600">
-                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                            </div>
-                            <div>
-                                <h4 class="font-bold text-gray-900 text-lg">Trusted By Thousands</h4>
-                                <p class="text-black text-sm mt-1">Our reputation is built on trust and
-                                    integrity.
-                                </p>
-                            </div>
-                        </div>
-                        <div class="flex items-start gap-4">
-                            <div
-                                class="flex-shrink-0 w-12 h-12 rounded-full bg-brand-50 flex items-center justify-center text-brand-600">
-                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                                </svg>
-                            </div>
-                            <div>
-                                <h4 class="font-bold text-gray-900 text-lg">Wide Range of Properties</h4>
-                                <p class="text-black text-sm mt-1">From cozy cottages to luxury villas, we have
-                                    it
-                                    all.</p>
-                            </div>
-                        </div>
-                        <div class="flex items-start gap-4">
-                            <div
-                                class="flex-shrink-0 w-12 h-12 rounded-full bg-brand-50 flex items-center justify-center text-brand-600">
-                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                            </div>
-                            <div>
-                                <h4 class="font-bold text-gray-900 text-lg">Financing Made Easy</h4>
-                                <p class="text-black text-sm mt-1">We help you navigate the complex world of
-                                    mortgages.</p>
-                            </div>
-                        </div>
-                    </div>
                 </div>
             </div>
         </div>
@@ -1092,9 +1039,10 @@ unset($_SESSION['contact_msg']);
     <script>
         // Init Swiper
         const swiper = new Swiper(".mySwiper", {
-            loop: true,
-            effect: "fade",
-            speed: 1000,
+            loop: false,
+            rewind: true,
+            effect: "slide",
+            speed: 700,
             autoplay: {
                 delay: 5000,
                 disableOnInteraction: false,

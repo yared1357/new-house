@@ -8,14 +8,10 @@ if (!$id) {
     die('<div style="text-align: center; padding: 50px; font-family: sans-serif;">Build ID missing. <a href="index.php">Go Home</a></div>');
 }
 
-$stmt = $pdo->prepare("SELECT p.*,
-                               a.email as owner_email,
-                               a.phone as owner_phone,
-                               ? as owner_name
+$stmt = $pdo->prepare("SELECT p.*
                        FROM properties p
-                       LEFT JOIN admins a ON a.id = 1
                        WHERE p.id = ? AND p.is_active = 1");
-$stmt->execute([$siteBranding['site_name'], $id]);
+$stmt->execute([$id]);
 $prop = $stmt->fetch();
 
 if (!$prop) {
@@ -26,6 +22,7 @@ if (!$prop) {
 $stmt_g = $pdo->prepare("SELECT * FROM property_images WHERE property_id = ?");
 $stmt_g->execute([$id]);
 $gallery = $stmt_g->fetchAll();
+$imageCount = count($gallery) + 1;
 
 $msg = '';
 $msg_type = '';
@@ -63,7 +60,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['send_inquiry'])) {
     <style>
         body {
             font-family: 'Outfit', sans-serif;
-            background: #fafafa;
+            background:
+                radial-gradient(ellipse at top left, rgba(224, 242, 254, 0.6), transparent 34rem),
+                #f8fafc;
         }
 
         .font-serif {
@@ -76,16 +75,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['send_inquiry'])) {
 
         .swiper {
             width: 100%;
-            max-width: 960px;
-            height: 40vh;
-            border-radius: 1.5rem;
+            max-width: 1120px;
+            height: min(62vh, 680px);
+            min-height: 360px;
+            border-radius: 1.75rem;
             overflow: hidden;
-            background: #f3f4f6;
+            background: #e9eef5;
+            box-shadow: 0 28px 80px rgba(15, 23, 42, 0.14);
         }
 
         @media (min-width: 768px) {
             .swiper {
-                height: 560px;
+                height: min(68vh, 720px);
+                min-height: 480px;
                 border-radius: 2rem;
             }
         }
@@ -94,7 +96,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['send_inquiry'])) {
             display: flex;
             align-items: center;
             justify-content: center;
-            background: #f3f4f6;
+            background: #e9eef5;
         }
 
         .swiper-slide img {
@@ -104,7 +106,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['send_inquiry'])) {
             height: 100% !important;
             object-fit: contain !important;
             object-position: center center !important;
-            background: transparent;
+            background: #e9eef5;
+        }
+
+        .property-fact {
+            min-height: 118px;
+            border: 1px solid #e8edf4;
+            border-radius: 1.25rem;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 1.25rem;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
         }
 
         .gallery-nav {
@@ -148,8 +159,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['send_inquiry'])) {
 
         @media (max-width: 767px) {
             .swiper {
-                height: 42svh;
-                max-height: 380px;
+                height: 48svh;
+                min-height: 260px;
+                max-height: 460px;
                 border-radius: 1.25rem;
             }
 
@@ -217,20 +229,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['send_inquiry'])) {
                     Back</span>
             </a>
 
-            <div class="flex items-center gap-2 md:gap-4 leading-none">
-                <!-- Status Badge -->
-                <div class="flex items-center gap-1.5 md:gap-2">
-                    <span
-                        class="w-2 h-2 rounded-full <?= $prop['status'] === 'For Sale' ? 'bg-orange-500' : 'bg-emerald-500' ?> animate-pulse"></span>
-                    <span
-                        class="font-black text-[10px] md:text-sm uppercase tracking-widest text-gray-900"><?= htmlspecialchars($prop['status']) ?></span>
+            <div class="flex items-center gap-2 leading-none sm:gap-4">
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <span class="h-2 w-2 rounded-full <?= $prop['status'] === 'For Sale' ? 'bg-orange-500' : 'bg-emerald-500' ?>"></span>
+                    <span class="text-[9px] font-black uppercase tracking-wider text-gray-900 sm:text-sm sm:tracking-widest">
+                        <?= htmlspecialchars($prop['status']) ?>
+                    </span>
                 </div>
-
                 <div class="h-4 w-px bg-gray-200"></div>
-
-                <!-- Category Badge -->
-                <div
-                    class="bg-gray-900 text-white px-4 md:px-6 py-1.5 md:py-2 rounded-xl md:rounded-full font-black text-[10px] md:text-xs tracking-[0.2em] uppercase">
+                <div class="rounded-full bg-gray-900 px-3 py-1.5 text-[9px] font-black uppercase tracking-wider text-white sm:px-5 sm:py-2 sm:text-xs sm:tracking-[0.2em]">
                     <?= htmlspecialchars($prop['category']) ?>
                 </div>
             </div>
@@ -238,44 +245,50 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['send_inquiry'])) {
     </nav>
 
     <main class="pt-28 pb-32 px-6">
-        <div class="max-w-7xl mx-auto">
+        <div class="max-w-6xl mx-auto">
 
             <!-- Header Section -->
-            <div class="mb-10 md:mb-16 mt-6 md:mt-0">
-                <div class="flex flex-col gap-6 md:gap-8">
-                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                        <h1
-                            class="text-xl md:text-3xl lg:text-4xl font-serif font-black text-gray-900 leading-tight tracking-tight">
-                            <?php echo htmlspecialchars($prop['title']); ?>
+            <div class="mb-8 md:mb-10 mt-4 md:mt-2 rounded-3xl border border-white bg-white/80 p-4 shadow-sm backdrop-blur sm:p-5 md:p-8">
+                <div class="flex items-center justify-between gap-3 md:gap-6">
+                    <div class="min-w-0 flex-1">
+                        <h1 class="truncate font-serif text-xl font-black leading-tight tracking-tight text-slate-950 sm:text-2xl md:text-3xl lg:text-4xl">
+                            <?= htmlspecialchars($prop['title']) ?>
                         </h1>
-
-                        <div class="flex flex-wrap items-center gap-2 md:gap-3 shrink-0">
-                            <!-- Property Type Badge -->
-                            <span
-                                class="inline-flex items-center px-5 py-3 rounded-xl bg-brand-50 text-brand-600 text-[10px] md:text-xs font-black uppercase tracking-widest border border-brand-100/50 shadow-sm whitespace-nowrap">
-                                <?= htmlspecialchars($prop['property_type'] ?: 'Luxury Estate') ?>
-                            </span>
-
-                            <!-- Price Badge -->
-                            <div
-                                class="inline-flex items-center px-5 py-3 rounded-xl bg-gray-900 text-white border border-gray-800 shadow-sm whitespace-nowrap">
-                                <span class="text-[10px] md:text-sm font-black flex items-center tracking-widest">
-                                    <span class="text-[9px] text-brand-400 mr-1 italic">ETB</span>
-                                    <?= htmlspecialchars(number_format($prop['price'])) ?>
-                                    <?php if (!empty($prop['price_suffix'])): ?>
-                                        <span
-                                            class="text-[9px] text-gray-400 font-bold uppercase ml-1.5"><?= htmlspecialchars($prop['price_suffix']) ?></span>
-                                    <?php endif; ?>
-                                </span>
-                            </div>
-                        </div>
+                        <p class="mt-1 flex items-center gap-1.5 truncate text-xs font-medium text-slate-500 sm:mt-2 sm:gap-2 sm:text-sm md:text-base">
+                            <svg class="h-4 w-4 shrink-0 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657 13.414 20.9a2 2 0 0 1-2.828 0l-4.243-4.243a8 8 0 1 1 11.314 0Z" />
+                                <circle cx="12" cy="10" r="2.5" stroke-width="2" />
+                            </svg>
+                            <?= htmlspecialchars($prop['location']) ?>
+                        </p>
                     </div>
 
+                    <div class="flex shrink-0 items-center gap-2 sm:gap-3">
+                        <?php if (!empty($prop['property_type'])): ?>
+                            <span class="hidden rounded-full border border-sky-100 bg-sky-50 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-sky-700 sm:inline-flex">
+                                <?= htmlspecialchars($prop['property_type']) ?>
+                            </span>
+                        <?php endif; ?>
+                        <?php if (!empty($prop['is_new'])): ?>
+                            <?php if (strtolower((string) $prop['property_type']) !== 'new'): ?>
+                                <span class="rounded-full bg-sky-50 px-2.5 py-1.5 text-[9px] font-extrabold uppercase tracking-wider text-sky-700 sm:px-3 sm:text-[10px]">New</span>
+                            <?php endif; ?>
+                        <?php endif; ?>
+                        <div class="whitespace-nowrap px-1 py-1 text-right text-slate-900 sm:px-2">
+                            <span class="flex items-baseline justify-end gap-1 text-sm font-black tracking-tight sm:gap-1.5 sm:text-lg md:text-xl">
+                                <span class="text-[9px] font-bold text-brand-600 sm:text-xs">ETB</span>
+                                <?= htmlspecialchars(number_format($prop['price'])) ?>
+                                <?php if (!empty($prop['price_suffix'])): ?>
+                                    <span class="text-[9px] font-semibold text-slate-500 sm:text-xs"><?= htmlspecialchars($prop['price_suffix']) ?></span>
+                                <?php endif; ?>
+                            </span>
+                        </div>
+                    </div>
                 </div>
             </div>
 
             <!-- Gallery Slider Section -->
-            <div class="relative mb-20 group flex justify-center">
+            <div class="relative mb-8 flex justify-center">
                 <div class="swiper mySwiper">
                     <div class="swiper-wrapper">
                         <!-- Main Image -->
@@ -290,37 +303,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['send_inquiry'])) {
                         <?php endforeach; ?>
                     </div>
                     <!-- Navigation -->
-                    <button type="button" class="prev-el gallery-nav gallery-nav-prev"
-                        aria-label="Previous property image">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5"
-                            viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-                        </svg>
-                    </button>
-                    <button type="button" class="next-el gallery-nav gallery-nav-next"
-                        aria-label="Next property image">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5"
-                            viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-                        </svg>
-                    </button>
+                    <?php if ($imageCount > 1): ?>
+                        <button type="button" class="prev-el gallery-nav gallery-nav-prev"
+                            aria-label="Previous property image">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5"
+                                viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                            </svg>
+                        </button>
+                        <button type="button" class="next-el gallery-nav gallery-nav-next"
+                            aria-label="Next property image">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5"
+                                viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </button>
+                    <?php endif; ?>
+                    <?php if ($imageCount > 1): ?>
+                        <div class="absolute bottom-4 right-4 z-20 rounded-full border border-white/20 bg-slate-950/70 px-3 py-1.5 text-xs font-bold text-white backdrop-blur">
+                            <span id="currentImage">1</span><span class="mx-1 text-white/50">/</span><?= $imageCount ?>
+                        </div>
+                    <?php endif; ?>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-1 gap-16 items-start">
+            <div class="grid grid-cols-1 items-start gap-8">
 
                 <!-- Left: Content Deep Dive -->
-                <div class="lg:col-span-1 space-y-20">
+                <div class="space-y-8">
 
-                    <!--
-                                Modern Stats Grid -->
-                    <div
-                        class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-6 md:gap-10 border-b border-gray-100 pb-12">
+                    <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
                         <!-- Location -->
-                        <div class="flex flex-col">
-                            <span
-                                class="text-[9px] md:text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-3">Location</span>
-                            <span class="text-sm md:text-lg font-black text-gray-900 leading-tight"
+                        <div class="property-fact flex flex-col justify-center">
+                            <span class="mb-2 text-[9px] font-black uppercase tracking-[0.18em] text-slate-400 md:text-[10px]">Location</span>
+                            <span class="text-sm font-extrabold leading-tight text-slate-900 md:text-lg"
                                 title="<?= htmlspecialchars($prop['location']) ?>">
                                 <?= htmlspecialchars($prop['location']) ?>
                             </span>
@@ -330,80 +346,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['send_inquiry'])) {
 
                         <?php if (!empty($prop['beds']) && $prop['beds'] > 0): ?>
                             <!-- Beds -->
-                            <div class="md:border-l md:border-gray-100 md:pl-10 flex flex-col">
-                                <span
-                                    class="text-[9px] md:text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-1">Beds</span>
-                                <span
-                                    class="text-2xl md:text-3xl font-black text-brand-600 leading-none my-1"><?= $prop['beds'] ?></span>
-                                <span class="text-[9px] font-bold text-gray-400 uppercase tracking-widest">Total</span>
+                            <div class="property-fact flex flex-col justify-center">
+                                <span class="mb-2 text-[9px] font-black uppercase tracking-[0.18em] text-slate-400 md:text-[10px]">Bedrooms</span>
+                                <span class="text-2xl font-black leading-none text-brand-600 md:text-3xl"><?= htmlspecialchars($prop['beds']) ?></span>
                             </div>
                         <?php endif; ?>
 
                         <?php if (!empty($prop['baths']) && $prop['baths'] > 0): ?>
                             <!-- Baths -->
-                            <div class="md:border-l md:border-gray-100 md:pl-10 flex flex-col">
-                                <span
-                                    class="text-[9px] md:text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-1">Baths</span>
-                                <span
-                                    class="text-2xl md:text-3xl font-black text-brand-600 leading-none my-1"><?= $prop['baths'] ?></span>
-                                <span class="text-[9px] font-bold text-gray-400 uppercase tracking-widest">Total</span>
+                            <div class="property-fact flex flex-col justify-center">
+                                <span class="mb-2 text-[9px] font-black uppercase tracking-[0.18em] text-slate-400 md:text-[10px]">Bathrooms</span>
+                                <span class="text-2xl font-black leading-none text-brand-600 md:text-3xl"><?= htmlspecialchars($prop['baths']) ?></span>
                             </div>
                         <?php endif; ?>
 
                         <!-- Area -->
-                        <div class="md:border-l md:border-gray-100 md:pl-10 flex flex-col">
-                            <span
-                                class="text-[9px] md:text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-1">Area
-                                Size</span>
-                            <span
-                                class="text-2xl md:text-3xl font-black text-gray-900 leading-none my-1"><?= htmlspecialchars($prop['sqft']) ?></span>
-                            <span
-                                class="text-[9px] font-bold text-gray-400 uppercase tracking-widest leading-none">M<sup>2</sup>
-                                Total</span>
+                        <div class="property-fact flex flex-col justify-center">
+                            <span class="mb-2 text-[9px] font-black uppercase tracking-[0.18em] text-slate-400 md:text-[10px]">Area</span>
+                            <span class="text-2xl font-black leading-none text-slate-900 md:text-3xl">
+                                <?= htmlspecialchars($prop['sqft']) ?><span class="ml-1 text-xs font-bold text-slate-500">m<sup>2</sup></span>
+                            </span>
                         </div>
                     </div>
 
                     <!-- Description Area -->
-                    <div class="space-y-6">
-                        <h2
-                            class="text-2xl md:text-4xl font-serif font-black text-gray-900 border-b-2 border-brand-600 inline-block pb-2">
-                            Property Overview</h2>
-                        <div class="text-base md:text-2xl text-gray-600 leading-relaxed font-light">
-                            <?= !empty($prop['description']) ? nl2br(htmlspecialchars($prop['description'])) : 'This property represents the pinnacle of international design standards, offering seamless transitions between indoor and outdoor spaces, curated finishes, and an ambiance of unparalleled refinement.' ?>
-                        </div>
-                    </div>
-
-                    <!-- Contact Owner Section -->
-                    <div
-                        class="bg-gray-900 rounded-2xl p-4 md:p-5 text-white shadow-lg relative overflow-hidden">
-
-                        <div class="relative z-10 flex items-center justify-between gap-4">
-                            <h3 class="text-base font-bold md:text-lg">Contact</h3>
-                            <div class="flex items-center gap-2">
-                                <?php if (!empty($prop['owner_phone'])): ?>
-                                    <a href="tel:<?= htmlspecialchars(preg_replace('/[^0-9+]/', '', $prop['owner_phone'])) ?>"
-                                        aria-label="Call <?= htmlspecialchars($prop['owner_phone']) ?>"
-                                        title="Call"
-                                        class="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-600 text-white transition hover:bg-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-400/30">
-                                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                d="M3 5a2 2 0 012-2h3.28a1 1 0 011.9 1.4l1.13 2.26a1 1 0 01-.5 1.21l-2.26 1.13a11.04 11.04 0 005.52 5.52l1.13-2.26a1 1 0 011.21-.5l2.26 1.13A2 2 0 0121 19v1a2 2 0 01-2 2h-1C9.72 22 2 14.28 2 6V5z" />
-                                        </svg>
-                                    </a>
-                                <?php endif; ?>
-
-                                <?php if (!empty($prop['owner_email'])): ?>
-                                <a href="mailto:<?= htmlspecialchars($prop['owner_email']) ?>?subject=<?= rawurlencode('Inquiry: ' . $prop['title']) ?>"
-                                    aria-label="Email <?= htmlspecialchars($prop['owner_email']) ?>"
-                                    title="Email"
-                                    class="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 text-white transition hover:bg-white/20 focus:outline-none focus:ring-4 focus:ring-white/20">
-                                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                                    </svg>
-                                </a>
-                                <?php endif; ?>
+                    <div class="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm md:p-10">
+                        <div class="mb-5 flex items-center gap-3">
+                            <span class="h-10 w-1.5 rounded-full bg-brand-600"></span>
+                            <div>
+                                <p class="text-[10px] font-black uppercase tracking-[0.22em] text-brand-600">Discover the property</p>
+                                <h2 class="mt-1 font-serif text-2xl font-black text-slate-950 md:text-3xl">Property overview</h2>
                             </div>
+                        </div>
+                        <div class="max-w-4xl text-base leading-8 text-slate-600 md:text-lg">
+                            <?= !empty($prop['description']) ? nl2br(htmlspecialchars($prop['description'])) : 'This property represents the pinnacle of international design standards, offering seamless transitions between indoor and outdoor spaces, curated finishes, and an ambiance of unparalleled refinement.' ?>
                         </div>
                     </div>
 
@@ -417,15 +393,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['send_inquiry'])) {
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
     <script>
         const swiper = new Swiper(".mySwiper", {
-            loop: true,
+            loop: <?= $imageCount > 1 ? 'true' : 'false' ?>,
             speed: 1000,
-            autoplay: {
+            autoplay: <?= $imageCount > 1 ? '{
                 delay: 5000,
                 disableOnInteraction: false,
-            },
+            }' : 'false' ?>,
             navigation: {
                 nextEl: ".next-el",
                 prevEl: ".prev-el",
+            },
+            on: {
+                slideChange: function () {
+                    const currentImage = document.getElementById('currentImage');
+                    if (currentImage) {
+                        currentImage.textContent = String(this.realIndex + 1);
+                    }
+                },
             },
         });
     </script>

@@ -35,6 +35,31 @@ ALTER TABLE `site_settings`
   ADD COLUMN IF NOT EXISTS `linkedin_url` varchar(255) NOT NULL DEFAULT '',
   ADD COLUMN IF NOT EXISTS `youtube_url` varchar(255) NOT NULL DEFAULT '';
 
+-- Editable homepage About section.
+ALTER TABLE `site_settings`
+  ADD COLUMN IF NOT EXISTS `about_title` varchar(160) NOT NULL DEFAULT 'A Better Way to Find Your Next Home',
+  ADD COLUMN IF NOT EXISTS `about_content` text DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `about_image` varchar(255) DEFAULT 'assets/images/house.jpg';
+
+ALTER TABLE `site_settings`
+  ADD COLUMN IF NOT EXISTS `about_title_color` char(7) NOT NULL DEFAULT '#111827',
+  ADD COLUMN IF NOT EXISTS `about_content_color` char(7) NOT NULL DEFAULT '#111827',
+  ADD COLUMN IF NOT EXISTS `about_alignment` enum('left','center','right') NOT NULL DEFAULT 'left';
+
+ALTER TABLE `site_settings`
+  ADD COLUMN IF NOT EXISTS `about_title_font` enum('outfit','arial','georgia','verdana','mono','sans','serif') NOT NULL DEFAULT 'serif',
+  ADD COLUMN IF NOT EXISTS `about_content_font` enum('outfit','arial','georgia','verdana','mono','sans','serif') NOT NULL DEFAULT 'sans',
+  ADD COLUMN IF NOT EXISTS `about_title_size` tinyint unsigned NOT NULL DEFAULT 36,
+  ADD COLUMN IF NOT EXISTS `about_content_size` tinyint unsigned NOT NULL DEFAULT 16,
+  ADD COLUMN IF NOT EXISTS `about_title_bold` tinyint(1) NOT NULL DEFAULT 1,
+  ADD COLUMN IF NOT EXISTS `about_title_italic` tinyint(1) NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `about_content_bold` tinyint(1) NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `about_content_italic` tinyint(1) NOT NULL DEFAULT 0;
+
+ALTER TABLE `site_settings`
+  MODIFY COLUMN `about_title_font` enum('outfit','arial','georgia','verdana','mono','sans','serif') NOT NULL DEFAULT 'serif',
+  MODIFY COLUMN `about_content_font` enum('outfit','arial','georgia','verdana','mono','sans','serif') NOT NULL DEFAULT 'sans';
+
 -- Separate editable social profile records.
 CREATE TABLE IF NOT EXISTS `social_links` (
   `id` int(11) NOT NULL AUTO_INCREMENT,

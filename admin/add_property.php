@@ -22,49 +22,91 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $sqft = $_POST['sqft'];
     $description = $_POST['description'];
 
-    // Main Image handling
-    $image_path = 'assets/images/placeholder.png';
-    if (isset($_FILES['image']) && $_FILES['image']['error'] === 0) {
-        $upload_dir = '../assets/images/';
-        if (!is_dir($upload_dir))
-            mkdir($upload_dir, 0777, true);
-        $filename = time() . '_' . basename($_FILES['image']['name']);
-        if (move_uploaded_file($_FILES['image']['tmp_name'], $upload_dir . $filename)) {
-            $image_path = 'assets/images/' . $filename;
+    $image_path = '';
+    $mainImage = $_FILES['image'] ?? null;
+
+    if (!$mainImage || $mainImage['error'] !== UPLOAD_ERR_OK) {
+        $uploadErrors = [
+            UPLOAD_ERR_INI_SIZE => 'The image exceeds the server upload limit.',
+            UPLOAD_ERR_FORM_SIZE => 'The image exceeds the 10 MB limit.',
+            UPLOAD_ERR_PARTIAL => 'The image upload was incomplete. Please try again.',
+            UPLOAD_ERR_NO_FILE => 'Please select a main cover image.',
+            UPLOAD_ERR_NO_TMP_DIR => 'The server upload directory is missing.',
+            UPLOAD_ERR_CANT_WRITE => 'The server could not save the uploaded image.',
+            UPLOAD_ERR_EXTENSION => 'The server stopped the image upload.',
+        ];
+        $error = $uploadErrors[$mainImage['error'] ?? UPLOAD_ERR_NO_FILE] ?? 'The image could not be uploaded.';
+    } elseif ($mainImage['size'] > 10 * 1024 * 1024) {
+        $error = 'Choose a main cover image smaller than 10 MB.';
+    } else {
+        $imageInfo = getimagesize($mainImage['tmp_name']);
+        $imageExtensions = [
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/gif' => 'gif',
+            'image/webp' => 'webp',
+        ];
+        $imageMime = $imageInfo['mime'] ?? '';
+
+        if ($imageInfo === false || !isset($imageExtensions[$imageMime])) {
+            $error = 'Choose a valid JPG, PNG, GIF, or WebP image.';
         }
     }
 
-    try {
-        $pdo->beginTransaction();
+    if ($error === '') {
+        $upload_dir = __DIR__ . '/../assets/images/';
+        if (!is_dir($upload_dir) && !mkdir($upload_dir, 0775, true) && !is_dir($upload_dir)) {
+            $error = 'The property image directory could not be created.';
+        } elseif (!is_writable($upload_dir)) {
+            $error = 'The property image directory is not writable by the web server.';
+        } else {
+            $filename = bin2hex(random_bytes(16)) . '.' . $imageExtensions[$imageMime];
+            if (!move_uploaded_file($mainImage['tmp_name'], $upload_dir . $filename)) {
+                $error = 'The server could not save the uploaded image. Check the image directory permissions and try again.';
+            } else {
+                $image_path = 'assets/images/' . $filename;
+            }
+        }
+    }
 
-        $stmt = $pdo->prepare("INSERT INTO properties (title, location, price, price_suffix, status, category, property_type, is_new, beds, baths, sqft, description, image) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
-        $stmt->execute([$title, $location, $price, $price_suffix, $status, $category, $property_type, $is_new, $beds, $baths, $sqft, $description, $image_path]);
-        $property_id = $pdo->lastInsertId();
+    if ($error === '') {
+        try {
+            $pdo->beginTransaction();
 
-        // Multi-image handling
-        if (isset($_FILES['gallery']) && !empty($_FILES['gallery']['name'][0])) {
-            $gallery_upload_dir = '../assets/images/gallery/';
-            if (!is_dir($gallery_upload_dir))
-                mkdir($gallery_upload_dir, 0777, true);
+            $stmt = $pdo->prepare("INSERT INTO properties (title, location, price, price_suffix, status, category, property_type, is_new, beds, baths, sqft, description, image) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+            $stmt->execute([$title, $location, $price, $price_suffix, $status, $category, $property_type, $is_new, $beds, $baths, $sqft, $description, $image_path]);
+            $property_id = $pdo->lastInsertId();
 
-            foreach ($_FILES['gallery']['tmp_name'] as $key => $tmp_name) {
-                if ($_FILES['gallery']['error'][$key] === 0) {
-                    $g_filename = time() . '_g_' . basename($_FILES['gallery']['name'][$key]);
-                    if (move_uploaded_file($tmp_name, $gallery_upload_dir . $g_filename)) {
-                        $g_path = 'assets/images/gallery/' . $g_filename;
-                        $stmt_g = $pdo->prepare("INSERT INTO property_images (property_id, image_path) VALUES (?, ?)");
-                        $stmt_g->execute([$property_id, $g_path]);
+            // Multi-image handling
+            if (isset($_FILES['gallery']) && !empty($_FILES['gallery']['name'][0])) {
+                $gallery_upload_dir = '../assets/images/gallery/';
+                if (!is_dir($gallery_upload_dir))
+                    mkdir($gallery_upload_dir, 0777, true);
+
+                foreach ($_FILES['gallery']['tmp_name'] as $key => $tmp_name) {
+                    if ($_FILES['gallery']['error'][$key] === 0) {
+                        $g_filename = time() . '_g_' . basename($_FILES['gallery']['name'][$key]);
+                        if (move_uploaded_file($tmp_name, $gallery_upload_dir . $g_filename)) {
+                            $g_path = 'assets/images/gallery/' . $g_filename;
+                            $stmt_g = $pdo->prepare("INSERT INTO property_images (property_id, image_path) VALUES (?, ?)");
+                            $stmt_g->execute([$property_id, $g_path]);
+                        }
                     }
                 }
             }
-        }
 
-        $pdo->commit();
-        header("Location: add_property.php?msg=success");
-        exit();
-    } catch (PDOException $e) {
-        $pdo->rollBack();
-        $error = "Database error: " . $e->getMessage();
+            $pdo->commit();
+            header("Location: add_property.php?msg=success");
+            exit();
+        } catch (PDOException $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            if (isset($filename) && file_exists($upload_dir . $filename)) {
+                unlink($upload_dir . $filename);
+            }
+            $error = "Database error: " . $e->getMessage();
+        }
     }
 }
 ?>
@@ -293,7 +335,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                         </p>
                                     </div>
                                     <img id="coverImg" class="hidden absolute inset-0 w-full h-full object-contain bg-gray-100">
-                                    <input type="file" id="mainImageInput" name="image" required accept="image/*"
+                                    <input type="file" id="mainImageInput" name="image" required
+                                        accept="image/jpeg,image/png,image/gif,image/webp"
                                         class="absolute inset-0 opacity-0 cursor-pointer">
                                 </div>
                             </div>

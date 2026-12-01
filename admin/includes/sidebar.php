@@ -128,6 +128,13 @@ $current_page = basename($_SERVER['PHP_SELF']);
                 </svg>
                 Website Branding
             </a>
+            <a href="about.php"
+                class="flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all <?php echo $current_page == 'about.php' ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white'; ?>">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8h.01M11 12h1v4h1m8-4a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                About Section
+            </a>
             <a href="manage_admins.php"
                 class="flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all <?php echo $current_page == 'manage_admins.php' ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white'; ?>">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
