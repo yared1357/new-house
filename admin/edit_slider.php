@@ -1,0 +1,168 @@
+<?php
+session_start();
+require_once 'includes/db.php';
+require_once 'includes/admin_guard.php';
+
+$currentAdmin = require_admin($pdo);
+
+$id = $_GET['id'] ?? null;
+if (!$id) {
+    header("Location: sliders.php");
+    exit();
+}
+
+$stmt = $pdo->prepare("SELECT * FROM sliders WHERE id = ?");
+$stmt->execute([$id]);
+$slider = $stmt->fetch();
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $title = $_POST['title'];
+    $description = $_POST['description'];
+
+    $image_path = $slider['image'];
+    if (isset($_FILES['image']) && $_FILES['image']['error'] === 0) {
+        $upload_dir = '../assets/images/';
+        $filename = time() . '_' . basename($_FILES['image']['name']);
+        if (move_uploaded_file($_FILES['image']['tmp_name'], $upload_dir . $filename)) {
+            $image_path = 'assets/images/' . $filename;
+        }
+    }
+
+    $stmt = $pdo->prepare("UPDATE sliders SET title=?, description=?, image=? WHERE id=?");
+    $stmt->execute([$title, $description, $image_path, $id]);
+    header("Location: sliders.php?msg=updated");
+    exit();
+}
+?>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Slider | LuxeEstate Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #e2e8f0;
+            border-radius: 10px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 flex h-screen overflow-hidden">
+    <?php include 'includes/sidebar.php'; ?>
+
+    <div class="flex-1 flex flex-col min-w-0 md:ml-64 transition-all duration-300 pt-16 md:pt-0">
+        <header
+            class="bg-white/80 backdrop-blur border-b border-gray-100 p-4 sticky top-16 md:top-0 z-30 flex items-center justify-between h-16">
+            <div class="flex items-center gap-3">
+                <a href="sliders.php" class="p-2 hover:bg-gray-100 rounded-xl md:hidden">
+                    <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                    </svg>
+                </a>
+                <h1 class="text-lg font-bold text-gray-900">Edit Slider</h1>
+            </div>
+            <button form="sliderForm" type="submit"
+                class="bg-blue-600 text-white px-5 py-2 rounded-xl font-bold text-sm shadow-lg shadow-blue-500/20 hover:bg-blue-700 active:scale-95 transition-all">
+                Update
+            </button>
+        </header>
+
+        <main class="flex flex-1 flex-col overflow-y-auto p-3 md:p-8 custom-scrollbar pt-2">
+            <div class="max-w-xl mx-auto py-2">
+                <form id="sliderForm" method="POST" enctype="multipart/form-data"
+                    class="space-y-4 pb-20 animate-fade-in">
+                    <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 space-y-6">
+                        <div class="space-y-1">
+                            <label class="text-[10px] font-bold text-gray-500 uppercase tracking-widest ml-1">Slider
+                                Title</label>
+                            <input type="text" name="title" required
+                                value="<?php echo htmlspecialchars($slider['title']); ?>"
+                                class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-4 py-3.5 focus:ring-2 focus:ring-blue-500/20 outline-none text-sm font-medium">
+                        </div>
+
+                        <div class="space-y-1">
+                            <label
+                                class="text-[10px] font-bold text-gray-500 uppercase tracking-widest ml-1">Description</label>
+                            <textarea name="description" rows="3"
+                                class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-4 py-3.5 focus:ring-2 focus:ring-blue-500/20 outline-none text-sm font-medium resize-none"><?php echo htmlspecialchars($slider['description']); ?></textarea>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-bold text-gray-500 uppercase tracking-widest ml-1">Update
+                                Background Image</label>
+                            <div id="coverPreview"
+                                class="relative group h-64 bg-gray-50 rounded-2xl border-2 border-dashed border-gray-100 flex items-center justify-center overflow-hidden cursor-pointer hover:bg-gray-100 hover:border-blue-400 transition-all">
+                                <img id="preview" src="../<?php echo $slider['image']; ?>"
+                                    class="absolute inset-0 w-full h-full object-cover">
+                                <div
+                                    class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <p class="text-white text-xs font-bold uppercase tracking-wider">Change Image</p>
+                                </div>
+                                <input type="file" id="imageInput" name="image" accept="image/*"
+                                    class="absolute inset-0 opacity-0 cursor-pointer">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-3 pt-2">
+                        <a href="sliders.php"
+                            class="flex-1 bg-red-600 text-white font-bold py-4 rounded-2xl hover:bg-red-700 transition-all text-center flex items-center justify-center text-sm shadow-lg shadow-red-500/20 active:scale-95">
+                            Cancel
+                        </a>
+                        <button type="submit"
+                            class="flex-[2.5] bg-blue-600 text-white font-bold py-4 rounded-2xl shadow-xl shadow-blue-500/30 hover:bg-blue-700 transition-all active:scale-95 text-sm">
+                            Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+            <?php include 'includes/footer.php'; ?>
+        </main>
+
+    </div>
+
+    <script>
+        document.getElementById('imageInput').onchange = function (evt) {
+            const [file] = this.files;
+            if (file) {
+                const preview = document.getElementById('preview');
+                preview.src = URL.createObjectURL(file);
+            }
+        }
+    </script>
+</body>
+
+</html>
