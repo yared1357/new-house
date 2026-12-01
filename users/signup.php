@@ -2,7 +2,6 @@
 require_once 'includes/company_mode.php';
 session_start();
 require_once '../admin/includes/db.php';
-require_once 'includes/google_config.php';
 
 if (isset($_SESSION['user_id'])) {
     header("Location: index.php");
@@ -118,38 +117,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             animation: float 10s ease-in-out infinite;
         }
 
-        .google-btn {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            width: 100%;
-            max-width: none;
-            padding: 12px 20px;
-            background: #ffffff;
-            border: 2px solid #e2e8f0;
-            border-radius: 9999px;
-            font-family: 'Outfit', sans-serif;
-            font-size: 15px;
-            font-weight: 600;
-            color: #1e293b;
-            cursor: pointer;
-            text-decoration: none;
-            transition: all 0.2s ease;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-        }
-
-        .google-btn:hover {
-            border-color: #0284c7;
-            box-shadow: 0 4px 16px rgba(2, 132, 199, 0.15);
-            transform: translateY(-1px);
-            color: #0284c7;
-        }
-
-        .google-btn:active {
-            transform: translateY(0);
-        }
-
         .iti {
             width: 100%;
         }
@@ -164,10 +131,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 border-radius: 1.25rem;
             }
 
-            .google-btn {
-                max-width: none;
-                padding-inline: 1rem;
-            }
         }
     </style>
 </head>
@@ -243,29 +206,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             Create account
                         </button>
                     </form>
-
-                    <div class="flex items-center gap-4 text-xs font-semibold uppercase tracking-widest text-gray-400">
-                        <span class="h-px flex-1 bg-gray-200"></span>
-                        or
-                        <span class="h-px flex-1 bg-gray-200"></span>
-                    </div>
-
-                    <div class="flex justify-center">
-                        <?php
-                        $google_auth_url = google_oauth_url('signup');
-                        ?>
-                        <a href="<?php echo htmlspecialchars($google_auth_url, ENT_QUOTES, 'UTF-8'); ?>" class="google-btn">
-                            <!-- Google Logo SVG -->
-                            <svg width="20" height="20" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
-                                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-                                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-                                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-                                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-                                <path fill="none" d="M0 0h48v48H0z"/>
-                            </svg>
-                            Sign up with Google
-                        </a>
-                    </div>
 
                     <div class="pt-4 md:pt-5 border-t border-gray-100">
                         <p class="text-[10px] text-black text-center leading-relaxed font-bold uppercase tracking-[0.15em] mb-2">

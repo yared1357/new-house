@@ -70,7 +70,6 @@ CREATE TABLE IF NOT EXISTS `users` (
   `fullname` varchar(100) NOT NULL,
   `username` varchar(50) DEFAULT NULL,
   `email` varchar(100) NOT NULL,
-  `google_id` varchar(255) DEFAULT NULL,
   `phone` varchar(20) DEFAULT NULL UNIQUE,
   `password` varchar(255) NOT NULL,
   `status` enum('active','banned') NOT NULL DEFAULT 'active',

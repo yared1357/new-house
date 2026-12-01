@@ -138,8 +138,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                     <?= htmlspecialchars($user['email']) ?>
                                 </p>
                                 <span
-                                    class="inline-block mt-2 px-3 py-1 bg-blue-50 text-blue-600 text-[9px] md:text-[10px] font-bold uppercase tracking-wider rounded-full">Google
-                                    Authenticated</span>
+                                    class="inline-block mt-2 px-3 py-1 bg-blue-50 text-blue-600 text-[9px] md:text-[10px] font-bold uppercase tracking-wider rounded-full">Member
+                                    Account</span>
                             </div>
                         </div>
 
@@ -221,9 +221,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <div>
                         <h4 class="text-xs md:text-sm font-bold text-amber-900 mb-1">Why is my phone needed?</h4>
                         <p class="text-[10px] md:text-xs text-amber-700 leading-relaxed">Adding a phone number helps
-                            other members
-                            contact you regarding your property listings. Since you are using Google Authentication,
-                            this is an optional but highly recommended step for serious listers.</p>
+                            other members contact you regarding your property listings. This is optional but recommended.</p>
                     </div>
                 </div>
 
