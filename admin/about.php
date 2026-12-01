@@ -8,6 +8,49 @@ if (empty($_SESSION['about_csrf_token'])) {
     $_SESSION['about_csrf_token'] = bin2hex(random_bytes(32));
 }
 
+function save_about_upload($upload, string $prefix, string &$error): ?string
+{
+    if (!is_array($upload) || ($upload['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+        return null;
+    }
+
+    $temporaryFile = $upload['tmp_name'] ?? null;
+    if (($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_string($temporaryFile) || !is_uploaded_file($temporaryFile)) {
+        $error = 'The image upload failed. Please choose the image again.';
+        return null;
+    }
+    if (($upload['size'] ?? 0) > 5 * 1024 * 1024) {
+        $error = 'Each About image must be 5 MB or smaller.';
+        return null;
+    }
+
+    $finfo = new finfo(FILEINFO_MIME_TYPE);
+    $mime = $finfo->file($temporaryFile);
+    $extensions = ['image/png' => 'png', 'image/jpeg' => 'jpg', 'image/webp' => 'webp'];
+    if (!isset($extensions[$mime]) || getimagesize($temporaryFile) === false) {
+        $error = 'Upload a valid PNG, JPEG, or WebP image.';
+        return null;
+    }
+
+    $directory = dirname(__DIR__) . '/assets/uploads/about';
+    if (!is_dir($directory) && !mkdir($directory, 0755, true) && !is_dir($directory)) {
+        $error = 'The About image directory could not be created.';
+        return null;
+    }
+    if (!is_writable($directory)) {
+        $error = 'The About image directory is not writable by the web server.';
+        return null;
+    }
+
+    $filename = $prefix . bin2hex(random_bytes(16)) . '.' . $extensions[$mime];
+    if (!move_uploaded_file($temporaryFile, $directory . '/' . $filename)) {
+        $error = 'The About image could not be saved.';
+        return null;
+    }
+
+    return 'assets/uploads/about/' . $filename;
+}
+
 $defaults = [
     'about_title' => 'A Better Way to Find Your Next Home',
     'about_content' => 'We help people find a home that fits their needs. Contact our team to learn more about our properties and services.',
@@ -23,8 +66,15 @@ $defaults = [
     'about_title_italic' => 0,
     'about_content_bold' => 0,
     'about_content_italic' => 0,
+    'about_vision' => '',
+    'about_mission' => '',
+    'about_values' => '',
+    'about_ceo_name' => '',
+    'about_ceo_title' => '',
+    'about_ceo_bio' => '',
+    'about_ceo_image' => null,
 ];
-$stmt = $pdo->query('SELECT about_title, about_content, about_image, about_title_color, about_content_color, about_alignment, about_title_font, about_content_font, about_title_size, about_content_size, about_title_bold, about_title_italic, about_content_bold, about_content_italic FROM site_settings WHERE id = 1');
+$stmt = $pdo->query('SELECT about_title, about_content, about_image, about_title_color, about_content_color, about_alignment, about_title_font, about_content_font, about_title_size, about_content_size, about_title_bold, about_title_italic, about_content_bold, about_content_italic, about_vision, about_mission, about_values, about_ceo_name, about_ceo_title, about_ceo_bio, about_ceo_image FROM site_settings WHERE id = 1');
 $settings = array_merge($defaults, $stmt->fetch(PDO::FETCH_ASSOC) ?: []);
 if (!is_string($settings['about_content']) || trim($settings['about_content']) === '') {
     $settings['about_content'] = $defaults['about_content'];
@@ -70,6 +120,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $titleItalic = ($_POST['about_title_italic'] ?? '') === '1' ? 1 : 0;
     $contentBold = ($_POST['about_content_bold'] ?? '') === '1' ? 1 : 0;
     $contentItalic = ($_POST['about_content_italic'] ?? '') === '1' ? 1 : 0;
+    $optionalLimits = [
+        'about_vision' => ['Vision', 3000],
+        'about_mission' => ['Mission', 3000],
+        'about_values' => ['Values', 3000],
+        'about_ceo_name' => ['CEO name', 160],
+        'about_ceo_title' => ['CEO title', 160],
+        'about_ceo_bio' => ['CEO biography', 3000],
+    ];
+    $optionalContent = [];
+    $optionalContentError = '';
+    foreach ($optionalLimits as $field => [$label, $maximum]) {
+        $input = $_POST[$field] ?? '';
+        if (!is_string($input)) {
+            $optionalContentError = 'Enter valid text for ' . strtolower($label) . '.';
+            break;
+        }
+        $value = trim($input);
+        $matches = [];
+        $length = preg_match_all('/./us', $value, $matches);
+        if ($length === false || $length > $maximum) {
+            $optionalContentError = $label . ' must be no more than ' . number_format($maximum) . ' characters.';
+            break;
+        }
+        $optionalContent[$field] = $value;
+    }
 
     if (!is_string($csrfToken) || !hash_equals($_SESSION['about_csrf_token'], $csrfToken)) {
         http_response_code(400);
@@ -89,50 +164,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($titleSize === false || $titleSize < 20 || $titleSize > 56
         || $contentSize === false || $contentSize < 12 || $contentSize > 24) {
         $error = 'Choose a title size from 20–56 px and a description size from 12–24 px.';
+    } elseif ($optionalContentError !== '') {
+        $error = $optionalContentError;
     } else {
         $imagePath = ($_POST['remove_image'] ?? '') === '1'
             ? $defaults['about_image']
             : $settings['about_image'];
-        $newImagePath = null;
-        $upload = $_FILES['about_image'] ?? null;
-
-        if (is_array($upload) && ($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
-            $temporaryFile = $upload['tmp_name'] ?? null;
-            if (($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_string($temporaryFile) || !is_uploaded_file($temporaryFile)) {
-                $error = 'The image upload failed. Please choose the image again.';
-            } elseif (($upload['size'] ?? 0) > 5 * 1024 * 1024) {
-                $error = 'The About image must be 5 MB or smaller.';
-            } else {
-                $finfo = new finfo(FILEINFO_MIME_TYPE);
-                $mime = $finfo->file($temporaryFile);
-                $extensions = ['image/png' => 'png', 'image/jpeg' => 'jpg', 'image/webp' => 'webp'];
-                if (!isset($extensions[$mime]) || getimagesize($temporaryFile) === false) {
-                    $error = 'Upload a valid PNG, JPEG, or WebP image.';
-                } else {
-                    $directory = dirname(__DIR__) . '/assets/uploads/about';
-                    if (!is_dir($directory) && !mkdir($directory, 0755, true) && !is_dir($directory)) {
-                        $error = 'The About image directory could not be created.';
-                    } elseif (!is_writable($directory)) {
-                        $error = 'The About image directory is not writable by the web server.';
-                    } else {
-                        $filename = 'about_' . bin2hex(random_bytes(16)) . '.' . $extensions[$mime];
-                        $destination = $directory . '/' . $filename;
-                        if (!move_uploaded_file($temporaryFile, $destination)) {
-                            $error = 'The About image could not be saved.';
-                        } else {
-                            $newImagePath = 'assets/uploads/about/' . $filename;
-                            $imagePath = $newImagePath;
-                        }
-                    }
-                }
-            }
+        $ceoImagePath = ($_POST['remove_ceo_image'] ?? '') === '1' ? null : $settings['about_ceo_image'];
+        $newImagePaths = [];
+        $newImagePath = save_about_upload($_FILES['about_image'] ?? null, 'about_', $error);
+        if ($newImagePath !== null) {
+            $newImagePaths[] = $newImagePath;
+            $imagePath = $newImagePath;
+        }
+        $newCeoImagePath = save_about_upload($_FILES['about_ceo_image'] ?? null, 'ceo_', $error);
+        if ($newCeoImagePath !== null) {
+            $newImagePaths[] = $newCeoImagePath;
+            $ceoImagePath = $newCeoImagePath;
         }
 
         if ($error === '') {
             try {
                 $stmt = $pdo->prepare(
-                    'INSERT INTO site_settings (id, about_title, about_content, about_image, about_title_color, about_content_color, about_alignment, about_title_font, about_content_font, about_title_size, about_content_size, about_title_bold, about_title_italic, about_content_bold, about_content_italic)
-                     VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    'INSERT INTO site_settings (id, about_title, about_content, about_image, about_title_color, about_content_color, about_alignment, about_title_font, about_content_font, about_title_size, about_content_size, about_title_bold, about_title_italic, about_content_bold, about_content_italic, about_vision, about_mission, about_values, about_ceo_name, about_ceo_title, about_ceo_bio, about_ceo_image)
+                     VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                      ON DUPLICATE KEY UPDATE
                         about_title = VALUES(about_title),
                         about_content = VALUES(about_content),
@@ -147,9 +202,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         about_title_bold = VALUES(about_title_bold),
                         about_title_italic = VALUES(about_title_italic),
                         about_content_bold = VALUES(about_content_bold),
-                        about_content_italic = VALUES(about_content_italic)'
+                        about_content_italic = VALUES(about_content_italic),
+                        about_vision = VALUES(about_vision),
+                        about_mission = VALUES(about_mission),
+                        about_values = VALUES(about_values),
+                        about_ceo_name = VALUES(about_ceo_name),
+                        about_ceo_title = VALUES(about_ceo_title),
+                        about_ceo_bio = VALUES(about_ceo_bio),
+                        about_ceo_image = VALUES(about_ceo_image)'
                 );
-                $stmt->execute([$title, $content, $imagePath, $titleColor, $contentColor, $alignment, $titleFont, $contentFont, $titleSize, $contentSize, $titleBold, $titleItalic, $contentBold, $contentItalic]);
+                $stmt->execute([
+                    $title, $content, $imagePath, $titleColor, $contentColor, $alignment,
+                    $titleFont, $contentFont, $titleSize, $contentSize, $titleBold, $titleItalic,
+                    $contentBold, $contentItalic,
+                    $optionalContent['about_vision'], $optionalContent['about_mission'], $optionalContent['about_values'],
+                    $optionalContent['about_ceo_name'], $optionalContent['about_ceo_title'], $optionalContent['about_ceo_bio'],
+                    $ceoImagePath,
+                ]);
 
                 if ($imagePath !== $settings['about_image']
                     && preg_match('#^assets/uploads/about/about_[a-f0-9]{32}\.(png|jpg|webp)$#', (string) $settings['about_image'])) {
@@ -158,18 +227,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         error_log('Unable to remove the replaced About image: ' . $oldImage);
                     }
                 }
+                if ($ceoImagePath !== $settings['about_ceo_image']
+                    && preg_match('#^assets/uploads/about/ceo_[a-f0-9]{32}\.(png|jpg|webp)$#', (string) $settings['about_ceo_image'])) {
+                    $oldCeoImage = dirname(__DIR__) . '/' . $settings['about_ceo_image'];
+                    if (is_file($oldCeoImage) && !unlink($oldCeoImage)) {
+                        error_log('Unable to remove the replaced CEO image: ' . $oldCeoImage);
+                    }
+                }
 
                 header('Location: about.php?msg=saved');
                 exit();
             } catch (PDOException $e) {
-                if ($newImagePath !== null) {
-                    $newImage = dirname(__DIR__) . '/' . $newImagePath;
-                    if (is_file($newImage)) {
-                        unlink($newImage);
+                foreach ($newImagePaths as $newPath) {
+                    $newImage = dirname(__DIR__) . '/' . $newPath;
+                    if (is_file($newImage) && !unlink($newImage)) {
+                        error_log('Unable to remove an unreferenced About image: ' . $newImage);
                     }
                 }
                 error_log('About section update failed: ' . $e->getMessage());
                 $error = 'The About section could not be saved. Please try again.';
+            }
+        }
+
+        if ($error !== '') {
+            foreach ($newImagePaths as $newPath) {
+                $newImage = dirname(__DIR__) . '/' . $newPath;
+                if (is_file($newImage) && !unlink($newImage)) {
+                    error_log('Unable to remove an unreferenced About image: ' . $newImage);
+                }
             }
         }
     }
@@ -187,8 +272,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $settings['about_title_italic'] = $titleItalic;
     $settings['about_content_bold'] = $contentBold;
     $settings['about_content_italic'] = $contentItalic;
+    foreach ($optionalContent ?? [] as $field => $value) {
+        $settings[$field] = $value;
+    }
     if ($error === '' && isset($imagePath)) {
         $settings['about_image'] = $imagePath;
+    }
+    if ($error === '' && isset($ceoImagePath)) {
+        $settings['about_ceo_image'] = $ceoImagePath;
     }
 }
 ?>
@@ -291,6 +382,51 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <?php endif; ?>
                     <input id="about_image" name="about_image" type="file" accept="image/png,image/jpeg,image/webp" class="mt-3 block w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
                 </div>
+                <section class="space-y-5 border-t border-slate-100 pt-6">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">Vision, mission & values</h2>
+                        <p class="mt-1 text-sm text-slate-500">All fields are optional. Leave a field blank to hide its card from the homepage.</p>
+                    </div>
+                    <div class="grid gap-5 md:grid-cols-3">
+                        <?php foreach ([
+                            'about_vision' => ['Vision', 'Describe your long-term vision.', 3000],
+                            'about_mission' => ['Mission', 'Describe what your company does and why.', 3000],
+                            'about_values' => ['Values', 'Share the principles that guide your company.', 3000],
+                        ] as $field => [$label, $placeholder, $maximum]): ?>
+                            <label class="block text-sm font-semibold text-slate-700"><?= $label ?> <span class="font-normal text-slate-400">(optional)</span>
+                                <textarea name="<?= $field ?>" rows="5" maxlength="<?= $maximum ?>" placeholder="<?= htmlspecialchars($placeholder, ENT_QUOTES, 'UTF-8') ?>" class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal"><?= htmlspecialchars((string) $settings[$field], ENT_QUOTES, 'UTF-8') ?></textarea>
+                            </label>
+                        <?php endforeach; ?>
+                    </div>
+                </section>
+                <section class="space-y-5 border-t border-slate-100 pt-6">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">CEO profile</h2>
+                        <p class="mt-1 text-sm text-slate-500">Optional. Add any details you want to show. The profile card appears when at least one field is filled.</p>
+                    </div>
+                    <div class="grid gap-5 sm:grid-cols-2">
+                        <label class="block text-sm font-semibold text-slate-700">CEO name <span class="font-normal text-slate-400">(optional)</span>
+                            <input name="about_ceo_name" maxlength="160" value="<?= htmlspecialchars((string) $settings['about_ceo_name'], ENT_QUOTES, 'UTF-8') ?>" placeholder="Full name" class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal">
+                        </label>
+                        <label class="block text-sm font-semibold text-slate-700">Role or title <span class="font-normal text-slate-400">(optional)</span>
+                            <input name="about_ceo_title" maxlength="160" value="<?= htmlspecialchars((string) $settings['about_ceo_title'], ENT_QUOTES, 'UTF-8') ?>" placeholder="Chief Executive Officer" class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal">
+                        </label>
+                    </div>
+                    <label class="block text-sm font-semibold text-slate-700">CEO biography <span class="font-normal text-slate-400">(optional)</span>
+                        <textarea name="about_ceo_bio" rows="4" maxlength="3000" placeholder="A short introduction about the CEO." class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal"><?= htmlspecialchars((string) $settings['about_ceo_bio'], ENT_QUOTES, 'UTF-8') ?></textarea>
+                    </label>
+                    <div>
+                        <label for="about_ceo_image" class="block text-sm font-semibold text-slate-700">CEO photo <span class="font-normal text-slate-500">(optional; PNG, JPEG, or WebP; up to 5 MB)</span></label>
+                        <?php if (!empty($settings['about_ceo_image'])): ?>
+                            <img src="../<?= htmlspecialchars($settings['about_ceo_image'], ENT_QUOTES, 'UTF-8') ?>" alt="Current CEO photo" class="mt-3 h-24 w-24 rounded-2xl border border-slate-200 object-cover">
+                            <label class="mt-3 flex items-center gap-2 text-sm text-slate-600">
+                                <input type="checkbox" name="remove_ceo_image" value="1" class="rounded border-slate-300">
+                                Remove CEO photo
+                            </label>
+                        <?php endif; ?>
+                        <input id="about_ceo_image" name="about_ceo_image" type="file" accept="image/png,image/jpeg,image/webp" class="mt-3 block w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
+                    </div>
+                </section>
                 <div class="flex justify-end border-t border-slate-100 pt-5">
                     <button type="submit" class="rounded-xl bg-blue-600 px-6 py-3 font-bold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200">Save About Section</button>
                 </div>

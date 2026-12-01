@@ -57,6 +57,15 @@ ALTER TABLE `site_settings`
   ADD COLUMN IF NOT EXISTS `about_content_italic` tinyint(1) NOT NULL DEFAULT 0;
 
 ALTER TABLE `site_settings`
+  ADD COLUMN IF NOT EXISTS `about_vision` text DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `about_mission` text DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `about_values` text DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `about_ceo_name` varchar(160) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `about_ceo_title` varchar(160) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `about_ceo_bio` text DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `about_ceo_image` varchar(255) DEFAULT NULL;
+
+ALTER TABLE `site_settings`
   MODIFY COLUMN `about_title_font` enum('outfit','arial','georgia','verdana','mono','sans','serif') NOT NULL DEFAULT 'serif',
   MODIFY COLUMN `about_content_font` enum('outfit','arial','georgia','verdana','mono','sans','serif') NOT NULL DEFAULT 'sans';
 

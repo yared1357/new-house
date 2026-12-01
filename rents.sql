@@ -47,6 +47,13 @@ CREATE TABLE IF NOT EXISTS `site_settings` (
   `about_title_italic` tinyint(1) NOT NULL DEFAULT 0,
   `about_content_bold` tinyint(1) NOT NULL DEFAULT 0,
   `about_content_italic` tinyint(1) NOT NULL DEFAULT 0,
+  `about_vision` text DEFAULT NULL,
+  `about_mission` text DEFAULT NULL,
+  `about_values` text DEFAULT NULL,
+  `about_ceo_name` varchar(160) DEFAULT NULL,
+  `about_ceo_title` varchar(160) DEFAULT NULL,
+  `about_ceo_bio` text DEFAULT NULL,
+  `about_ceo_image` varchar(255) DEFAULT NULL,
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
