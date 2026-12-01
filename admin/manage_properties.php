@@ -5,10 +5,9 @@ require_once 'includes/admin_guard.php';
 
 $currentAdmin = require_admin($pdo);
 
-// Company mode only manages company-owned listings.
 if (isset($_GET['delete'])) {
     $id = $_GET['delete'];
-    $stmt = $pdo->prepare("DELETE FROM properties WHERE id = ? AND user_id IS NULL");
+    $stmt = $pdo->prepare("DELETE FROM properties WHERE id = ?");
     $stmt->execute([$id]);
     header("Location: manage_properties.php?msg=deleted");
     exit();
@@ -17,13 +16,13 @@ if (isset($_GET['delete'])) {
 // Handle status toggle (Admin can toggle any property)
 if (isset($_GET['toggle'])) {
     $id = $_GET['toggle'];
-    $stmt = $pdo->prepare("UPDATE properties SET is_active = NOT is_active WHERE id = ? AND user_id IS NULL");
+    $stmt = $pdo->prepare("UPDATE properties SET is_active = NOT is_active WHERE id = ?");
     $stmt->execute([$id]);
     header("Location: manage_properties.php?msg=updated");
     exit();
 }
 
-$properties = $pdo->query("SELECT * FROM properties WHERE user_id IS NULL ORDER BY created_at DESC")->fetchAll();
+$properties = $pdo->query("SELECT * FROM properties ORDER BY created_at DESC")->fetchAll();
 
 // Fetch Statistics for Header
 $unread_messages_count = $pdo->query("SELECT COUNT(*) FROM contact_messages WHERE is_read = 0")->fetchColumn();
@@ -274,8 +273,7 @@ $recent_messages = $pdo->query("SELECT * FROM contact_messages WHERE is_read = 0
                                     </a>
                                 </div>
                                 <div class="flex gap-2 mt-2">
-                                    <?php if ($property['user_id'] === null): ?>
-                                        <a href="edit_property.php?id=<?= $property['id'] ?>"
+                                    <a href="edit_property.php?id=<?= $property['id'] ?>"
                                             class="flex-1 flex items-center justify-center gap-1 px-3 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-600 transition-all text-sm font-bold">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -283,16 +281,6 @@ $recent_messages = $pdo->query("SELECT * FROM contact_messages WHERE is_read = 0
                                             </svg>
                                             Edit
                                         </a>
-                                    <?php else: ?>
-                                        <button disabled
-                                            class="flex-1 flex items-center justify-center gap-1 px-3 py-2.5 rounded-xl bg-gray-50 text-gray-300 cursor-not-allowed text-sm font-bold">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                            </svg>
-                                            Edit
-                                        </button>
-                                    <?php endif; ?>
 
                                     <a href="?delete=<?= $property['id'] ?>"
                                         data-confirm-message="Permanently delete this company property? This action cannot be undone."
@@ -426,8 +414,7 @@ $recent_messages = $pdo->query("SELECT * FROM contact_messages WHERE is_read = 0
                                                     </svg>
                                                 </a>
 
-                                                <?php if ($property['user_id'] === null): ?>
-                                                    <a href="edit_property.php?id=<?= $property['id'] ?>"
+                                                <a href="edit_property.php?id=<?= $property['id'] ?>"
                                                         class="p-2 text-blue-600 bg-blue-50 rounded-lg hover:bg-blue-100 transition-all"
                                                         title="Edit Property">
                                                         <svg class="w-4 h-4" fill="none" stroke="currentColor"
@@ -437,20 +424,9 @@ $recent_messages = $pdo->query("SELECT * FROM contact_messages WHERE is_read = 0
                                                                 d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                                         </svg>
                                                     </a>
-                                                <?php else: ?>
-                                                    <button disabled title="Editing user listings is prohibited"
-                                                        class="p-2 text-gray-300 bg-gray-50 rounded-lg cursor-not-allowed opacity-50">
-                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor"
-                                                            viewBox="0 0 24 24">
-                                                            <path stroke-linecap="round" stroke-linejoin="round"
-                                                                stroke-width="2"
-                                                                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                                        </svg>
-                                                    </button>
-                                                <?php endif; ?>
 
                                                 <a href="?delete=<?= $property['id'] ?>"
-                                                    data-confirm-message="Delete this user listing permanently? This action cannot be undone."
+                                                    data-confirm-message="Delete this property permanently? This action cannot be undone."
                                                     class="p-2 text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition-all"
                                                     title="Delete Listing">
                                                     <svg class="w-4 h-4" fill="none" stroke="currentColor"

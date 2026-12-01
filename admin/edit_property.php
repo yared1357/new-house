@@ -20,12 +20,6 @@ if (!$property) {
     exit();
 }
 
-// Security: Prevent admins from editing user properties
-if ($property['user_id'] !== null) {
-    header("Location: manage_properties.php?error=unauthorized");
-    exit();
-}
-
 $error = '';
 $success = '';
 

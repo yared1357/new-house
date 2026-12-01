@@ -14,7 +14,7 @@ $stmt = $pdo->prepare("SELECT p.*,
                                ? as owner_name
                        FROM properties p
                        LEFT JOIN admins a ON a.id = 1
-                       WHERE p.id = ? AND p.is_active = 1 AND p.user_id IS NULL");
+                       WHERE p.id = ? AND p.is_active = 1");
 $stmt->execute([$siteBranding['site_name'], $id]);
 $prop = $stmt->fetch();
 

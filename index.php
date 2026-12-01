@@ -340,9 +340,9 @@ unset($_SESSION['contact_msg']);
             <div class="bg-white/95 backdrop-blur-xl rounded-[2.5rem] shadow-2xl p-3 md:p-6 border border-white/20">
                 <?php
                 // Fetch dynamic filter options from DB
-                $locations = $pdo->query("SELECT DISTINCT location FROM properties WHERE user_id IS NULL ORDER BY location ASC")->fetchAll(PDO::FETCH_COLUMN);
-                $categories = $pdo->query("SELECT DISTINCT category FROM properties WHERE user_id IS NULL AND category IS NOT NULL ORDER BY category ASC")->fetchAll(PDO::FETCH_COLUMN);
-                $styles = $pdo->query("SELECT DISTINCT property_type FROM properties WHERE user_id IS NULL AND property_type IS NOT NULL ORDER BY property_type ASC")->fetchAll(PDO::FETCH_COLUMN);
+                $locations = $pdo->query("SELECT DISTINCT location FROM properties ORDER BY location ASC")->fetchAll(PDO::FETCH_COLUMN);
+                $categories = $pdo->query("SELECT DISTINCT category FROM properties WHERE category IS NOT NULL ORDER BY category ASC")->fetchAll(PDO::FETCH_COLUMN);
+                $styles = $pdo->query("SELECT DISTINCT property_type FROM properties WHERE property_type IS NOT NULL ORDER BY property_type ASC")->fetchAll(PDO::FETCH_COLUMN);
                 ?>
                 <form id="searchForm" method="GET" action="index.php#properties" class="flex flex-col gap-2 md:gap-3">
 
@@ -463,7 +463,7 @@ unset($_SESSION['contact_msg']);
                                a.telegram as owner_telegram
                         FROM properties p 
                         LEFT JOIN admins a ON a.id = 1
-                        WHERE p.is_active = 1 AND p.user_id IS NULL";
+                        WHERE p.is_active = 1";
                 $params = [];
 
                 if (!empty($_GET['q'])) {

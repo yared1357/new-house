@@ -1,19 +1,3 @@
--- 1. Create Users Table
-CREATE TABLE IF NOT EXISTS `users` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `fullname` varchar(100) NOT NULL,
-  `username` varchar(50) NOT NULL UNIQUE,
-  `email` varchar(100) NOT NULL UNIQUE,
-  `phone` varchar(20) DEFAULT NULL UNIQUE,
-  `password` varchar(255) NOT NULL,
-  `status` enum('active', 'banned') NOT NULL DEFAULT 'active',
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
--- For existing installations, add the phone column if it is missing.
-ALTER TABLE `users` ADD COLUMN IF NOT EXISTS `phone` varchar(20) DEFAULT NULL;
-
 -- Set the existing super-admin account's phone number for phone-based login.
 UPDATE `admins` SET `phone` = '0926862255' WHERE `id` = 1;
 
@@ -82,6 +66,9 @@ CREATE TABLE IF NOT EXISTS `phone_numbers` (
   UNIQUE KEY `phone_numbers_phone_unique` (`phone`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- Track whether contact form messages have been read.
+ALTER TABLE `contact_messages` ADD COLUMN IF NOT EXISTS `is_read` tinyint(1) NOT NULL DEFAULT 0;
+
 INSERT INTO `office_addresses` (`label`, `address`)
 SELECT 'Office', settings.`office_address`
 FROM `site_settings` settings
@@ -106,13 +93,3 @@ FROM (
 LEFT JOIN `social_links` existing
   ON existing.`platform` = legacy.`platform` AND existing.`url` = legacy.`url`
 WHERE existing.`id` IS NULL;
-
--- 2. Update Properties Table to link to Users
--- We verify if the column exists first (Standard SQL doesn't have IF NOT EXISTS for columns easily, so this is a direct ADD)
--- If you get an error that column exists, ignore it.
-ALTER TABLE `properties` ADD COLUMN `user_id` int(11) DEFAULT NULL;
-ALTER TABLE `properties` ADD CONSTRAINT `fk_property_user` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE;
-
--- 3. Update Properties to have a moderation status if needed (Optional, but good for "Deactivate properties")
--- Using existing 'is_active' is fine, but we might want 'admin_status' vs 'user_status'. 
--- For now, we will use 'is_active'. 
