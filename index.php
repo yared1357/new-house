@@ -791,28 +791,30 @@ unset($_SESSION['contact_msg']);
             <?php endif; ?>
 
             <?php if ($showAboutCeo): ?>
-                <article class="relative mt-8 flex flex-col gap-5 rounded-3xl border border-white bg-white/90 p-6 shadow-lg shadow-slate-900/5 backdrop-blur sm:flex-row sm:items-center sm:p-8">
-                    <?php if ($aboutCeo['image'] !== ''): ?>
-                        <img src="<?= htmlspecialchars($aboutCeo['image'], ENT_QUOTES, 'UTF-8') ?>"
-                            alt="<?= htmlspecialchars($aboutCeo['name'] !== '' ? $aboutCeo['name'] : 'CEO', ENT_QUOTES, 'UTF-8') ?>"
-                            class="h-24 w-24 shrink-0 rounded-2xl object-cover sm:h-28 sm:w-28">
-                    <?php else: ?>
-                        <div class="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 sm:h-28 sm:w-28">
-                            <svg class="h-12 w-12" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M20 21a8 8 0 0 0-16 0m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" />
-                            </svg>
-                        </div>
-                    <?php endif; ?>
-                    <div class="min-w-0">
-                        <p class="mb-1 text-[10px] font-extrabold uppercase tracking-[0.22em] text-brand-600">Leadership</p>
+                <article class="relative mt-8 grid items-center gap-6 lg:grid-cols-12 lg:gap-10">
+                    <div class="flex min-h-64 items-center justify-center overflow-hidden rounded-[2rem] lg:col-span-5 lg:min-h-[360px]">
+                        <?php if ($aboutCeo['image'] !== ''): ?>
+                            <img src="<?= htmlspecialchars($aboutCeo['image'], ENT_QUOTES, 'UTF-8') ?>"
+                                alt="<?= htmlspecialchars($aboutCeo['name'] !== '' ? $aboutCeo['name'] : 'CEO', ENT_QUOTES, 'UTF-8') ?>"
+                                class="max-h-[420px] w-full rounded-[2rem] object-contain">
+                        <?php else: ?>
+                            <div class="flex h-64 w-full items-center justify-center rounded-[2rem] bg-white text-brand-600 lg:h-[360px]">
+                                <svg class="h-24 w-24" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" d="M20 21a8 8 0 0 0-16 0m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" />
+                                </svg>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                    <div class="rounded-[2rem] border border-white/80 bg-white/90 p-6 shadow-xl shadow-slate-900/5 backdrop-blur sm:p-8 md:p-10 lg:col-span-7 lg:p-12">
+                        <p class="mb-3 text-[10px] font-extrabold uppercase tracking-[0.22em] text-brand-600">Leadership</p>
                         <?php if ($aboutCeo['name'] !== ''): ?>
-                            <h3 class="text-xl font-bold text-slate-900 sm:text-2xl"><?= htmlspecialchars($aboutCeo['name'], ENT_QUOTES, 'UTF-8') ?></h3>
+                            <h3 class="font-serif text-2xl font-bold leading-tight text-slate-900 sm:text-3xl"><?= htmlspecialchars($aboutCeo['name'], ENT_QUOTES, 'UTF-8') ?></h3>
                         <?php endif; ?>
                         <?php if ($aboutCeo['title'] !== ''): ?>
-                            <p class="mt-1 text-sm font-semibold text-slate-500"><?= htmlspecialchars($aboutCeo['title'], ENT_QUOTES, 'UTF-8') ?></p>
+                            <p class="mt-2 text-sm font-semibold text-slate-500"><?= htmlspecialchars($aboutCeo['title'], ENT_QUOTES, 'UTF-8') ?></p>
                         <?php endif; ?>
                         <?php if ($aboutCeo['bio'] !== ''): ?>
-                            <p class="mt-3 whitespace-pre-line text-sm leading-7 text-slate-600"><?= nl2br(htmlspecialchars($aboutCeo['bio'], ENT_QUOTES, 'UTF-8')) ?></p>
+                            <p class="mt-5 whitespace-pre-line text-sm leading-7 text-slate-600 sm:text-base"><?= nl2br(htmlspecialchars($aboutCeo['bio'], ENT_QUOTES, 'UTF-8')) ?></p>
                         <?php endif; ?>
                     </div>
                 </article>
