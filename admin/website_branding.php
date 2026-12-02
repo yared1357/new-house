@@ -2,6 +2,7 @@
 session_start();
 require_once 'includes/db.php';
 require_once 'includes/admin_guard.php';
+require_once '../includes/site_branding.php';
 $currentAdmin = require_admin($pdo, true);
 
 if (empty($_SESSION['branding_csrf_token'])) {
@@ -185,6 +186,7 @@ if ($error !== '') {
                         </label>
                     <?php endforeach; ?>
                 </div>
+                <p id="footer-contrast-status" class="text-sm text-slate-500" role="status">The selected footer text color is applied exactly across the public footer. Check contrast against the background for readability.</p>
                 <div class="flex justify-end border-t border-slate-100 pt-5">
                     <button type="submit" class="rounded-xl bg-blue-600 px-6 py-3 font-bold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200">Save Branding</button>
                 </div>
@@ -192,5 +194,33 @@ if ($error !== '') {
         </div>
         <?php include 'includes/footer.php'; ?>
     </main>
+    <script>
+        (() => {
+            const background = document.querySelector('[name="footer_background"]');
+            const text = document.querySelector('[name="footer_text"]');
+            const status = document.getElementById('footer-contrast-status');
+            if (!background || !text || !status) return;
+
+            const luminance = (hex) => {
+                const channels = hex.match(/[0-9a-f]{2}/gi)?.map((channel) => parseInt(channel, 16) / 255);
+                if (!channels || channels.length !== 3) return 0;
+                const linear = channels.map((value) => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+                return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+            };
+            const updateContrast = () => {
+                const first = luminance(background.value);
+                const second = luminance(text.value);
+                const ratio = (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
+                status.textContent = ratio < 4.5
+                    ? `Selected contrast is ${ratio.toFixed(2)}:1. Your exact text color will be used; consider choosing colors with at least 4.5:1 contrast.`
+                    : `Selected contrast is ${ratio.toFixed(2)}:1. Your exact footer text color will be used.`;
+                status.classList.toggle('text-amber-700', ratio < 4.5);
+                status.classList.toggle('text-slate-500', ratio >= 4.5);
+            };
+            background.addEventListener('input', updateContrast);
+            text.addEventListener('input', updateContrast);
+            updateContrast();
+        })();
+    </script>
 </body>
 </html>

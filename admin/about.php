@@ -15,12 +15,26 @@ function save_about_upload($upload, string $prefix, string &$error): ?string
     }
 
     $temporaryFile = $upload['tmp_name'] ?? null;
-    if (($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_string($temporaryFile) || !is_uploaded_file($temporaryFile)) {
-        $error = 'The image upload failed. Please choose the image again.';
+    $uploadError = $upload['error'] ?? UPLOAD_ERR_NO_FILE;
+    if ($uploadError !== UPLOAD_ERR_OK) {
+        $error = match ($uploadError) {
+            UPLOAD_ERR_INI_SIZE => 'The image exceeds the server upload limit. Choose a smaller image.',
+            UPLOAD_ERR_FORM_SIZE => 'Each About image must be 10 MB or smaller.',
+            UPLOAD_ERR_PARTIAL => 'The image upload was interrupted. Please choose it again.',
+            UPLOAD_ERR_NO_TMP_DIR => 'The server upload temporary folder is unavailable. Contact the site administrator.',
+            UPLOAD_ERR_CANT_WRITE => 'The server could not write the uploaded image. Contact the site administrator.',
+            UPLOAD_ERR_EXTENSION => 'The server stopped the image upload. Contact the site administrator.',
+            default => 'The image upload failed. Please choose it again.',
+        };
         return null;
     }
-    if (($upload['size'] ?? 0) > 5 * 1024 * 1024) {
-        $error = 'Each About image must be 5 MB or smaller.';
+    if (!is_string($temporaryFile) || $temporaryFile === '' || !is_uploaded_file($temporaryFile)) {
+        error_log('About image upload did not provide a valid PHP temporary upload file.');
+        $error = 'The uploaded image could not be read by the server. Please choose it again.';
+        return null;
+    }
+    if (($upload['size'] ?? 0) > 10 * 1024 * 1024) {
+        $error = 'Each About image must be 10 MB or smaller.';
         return null;
     }
 
@@ -69,6 +83,10 @@ $defaults = [
 ];
 $stmt = $pdo->query('SELECT about_title, about_content, about_image, about_title_color, about_content_color, about_alignment, about_title_font, about_content_font, about_title_size, about_content_size, about_title_bold, about_title_italic, about_content_bold, about_content_italic FROM site_settings WHERE id = 1');
 $settings = array_merge($defaults, $stmt->fetch(PDO::FETCH_ASSOC) ?: []);
+$aboutImages = $pdo->query('SELECT image_path FROM about_images ORDER BY sort_order, id')->fetchAll(PDO::FETCH_COLUMN);
+if (!$aboutImages) {
+    $aboutImages = [$settings['about_image'] ?: $defaults['about_image']];
+}
 $aboutCards = $pdo->query('SELECT id, title, content FROM about_info_cards ORDER BY sort_order, id')->fetchAll(PDO::FETCH_ASSOC);
 $aboutLeadership = $pdo->query('SELECT id, name, title, bio, image_path FROM about_leadership ORDER BY sort_order, id')->fetchAll(PDO::FETCH_ASSOC);
 if (!is_string($settings['about_content']) || trim($settings['about_content']) === '') {
@@ -134,9 +152,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         || $contentSize === false || $contentSize < 12 || $contentSize > 24) {
         $error = 'Choose a title size from 20–56 px and a description size from 12–24 px.';
     } else {
-        $imagePath = ($_POST['remove_image'] ?? '') === '1'
-            ? $defaults['about_image']
-            : $settings['about_image'];
+        $existingAboutImagePaths = $aboutImages;
+        $submittedAboutImages = $_POST['about_existing_images'] ?? [];
+        $selectedAboutImages = [];
+        if (!is_array($submittedAboutImages) || count($submittedAboutImages) > 4) {
+            $error = 'Keep up to 4 About images.';
+        } else {
+            foreach ($submittedAboutImages as $submittedImage) {
+                if (!is_string($submittedImage)
+                    || !in_array($submittedImage, $existingAboutImagePaths, true)
+                    || (!preg_match('#^assets/uploads/about/about_[a-f0-9]{32}\.(png|jpg|webp)$#', $submittedImage)
+                        && $submittedImage !== $defaults['about_image'])) {
+                    $error = 'An About image selection is invalid. Reload the page and try again.';
+                    break;
+                }
+                if (!in_array($submittedImage, $selectedAboutImages, true)) {
+                    $selectedAboutImages[] = $submittedImage;
+                }
+            }
+        }
         $newImagePaths = [];
         $cards = [];
         $leadership = [];
@@ -235,11 +269,44 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
 
-        $newImagePath = save_about_upload($_FILES['about_image'] ?? null, 'about_', $error);
-        if ($newImagePath !== null) {
-            $newImagePaths[] = $newImagePath;
-            $imagePath = $newImagePath;
+        $aboutImageUploads = $_FILES['about_images'] ?? null;
+        $uploadCount = 0;
+        if (is_array($aboutImageUploads) && is_array($aboutImageUploads['error'] ?? null)) {
+            foreach ($aboutImageUploads['error'] as $uploadError) {
+                if ($uploadError !== UPLOAD_ERR_NO_FILE) {
+                    $uploadCount++;
+                }
+            }
+        } elseif ($aboutImageUploads !== null) {
+            $error = 'The About image upload could not be read. Please choose the images again.';
         }
+        if ($error === '' && count($selectedAboutImages) + $uploadCount > 4) {
+            $error = 'Choose no more than 4 About images in total.';
+        }
+        if ($error === '' && is_array($aboutImageUploads) && is_array($aboutImageUploads['error'] ?? null)) {
+            foreach ($aboutImageUploads['error'] as $index => $uploadError) {
+                if ($uploadError === UPLOAD_ERR_NO_FILE) {
+                    continue;
+                }
+                $singleUpload = [];
+                foreach (['name', 'type', 'tmp_name', 'error', 'size'] as $fileField) {
+                    $singleUpload[$fileField] = $aboutImageUploads[$fileField][$index] ?? null;
+                }
+                $uploadedAboutImage = save_about_upload($singleUpload, 'about_', $error);
+                if ($uploadedAboutImage !== null) {
+                    $newImagePaths[] = $uploadedAboutImage;
+                    $selectedAboutImages[] = $uploadedAboutImage;
+                }
+                if ($error !== '') {
+                    break;
+                }
+            }
+        }
+        if (!$selectedAboutImages) {
+            $selectedAboutImages[] = $defaults['about_image'];
+        }
+        $imagePath = $selectedAboutImages[0];
+        $aboutImages = $selectedAboutImages;
 
         if ($error === '') {
             try {
@@ -278,13 +345,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 foreach ($leadership as $position => $person) {
                     $leaderStatement->execute([$person['name'], $person['title'], $person['bio'], $person['image_path'] ?: null, $position]);
                 }
+                $pdo->exec('DELETE FROM about_images');
+                $aboutImageStatement = $pdo->prepare('INSERT INTO about_images (image_path, sort_order) VALUES (?, ?)');
+                foreach ($selectedAboutImages as $position => $aboutImagePath) {
+                    $aboutImageStatement->execute([$aboutImagePath, $position]);
+                }
                 $pdo->commit();
 
-                if ($imagePath !== $settings['about_image']
-                    && preg_match('#^assets/uploads/about/about_[a-f0-9]{32}\.(png|jpg|webp)$#', (string) $settings['about_image'])) {
-                    $oldImage = dirname(__DIR__) . '/' . $settings['about_image'];
-                    if (is_file($oldImage) && !unlink($oldImage)) {
-                        error_log('Unable to remove the replaced About image: ' . $oldImage);
+                foreach (array_unique(array_merge($existingAboutImagePaths, [$settings['about_image']])) as $oldAboutImagePath) {
+                    if ($oldAboutImagePath && !in_array($oldAboutImagePath, $selectedAboutImages, true)
+                        && preg_match('#^assets/uploads/about/about_[a-f0-9]{32}\.(png|jpg|webp)$#', $oldAboutImagePath)) {
+                        $oldImage = dirname(__DIR__) . '/' . $oldAboutImagePath;
+                        if (is_file($oldImage) && !unlink($oldImage)) {
+                            error_log('Unable to remove an unused About image: ' . $oldImage);
+                        }
                     }
                 }
                 $retainedLeaderImages = array_filter(array_column($leadership, 'image_path'));
@@ -320,6 +394,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $newImage = dirname(__DIR__) . '/' . $newPath;
                 if (is_file($newImage) && !unlink($newImage)) {
                     error_log('Unable to remove an unreferenced About image: ' . $newImage);
+                }
+            }
+            if (isset($existingAboutImagePaths, $selectedAboutImages)) {
+                $aboutImages = array_values(array_filter(
+                    $selectedAboutImages,
+                    static fn ($path): bool => !in_array($path, $newImagePaths, true)
+                ));
+                if (!$aboutImages) {
+                    $aboutImages = $existingAboutImagePaths ?: [$defaults['about_image']];
                 }
             }
         }
@@ -374,7 +457,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <?php endif; ?>
             <form method="post" enctype="multipart/form-data" class="space-y-6 rounded-2xl border border-slate-200 bg-white p-5 md:p-7">
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['about_csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
-                <input type="hidden" name="MAX_FILE_SIZE" value="5242880">
+                <input type="hidden" name="MAX_FILE_SIZE" value="10485760">
                 <details class="group rounded-xl border border-slate-200">
                     <summary class="cursor-pointer list-none px-5 py-4 font-bold text-slate-900 marker:hidden">
                         <span class="flex items-center justify-between gap-3">
@@ -448,15 +531,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <input name="about_content_color" type="color" required value="<?= htmlspecialchars($settings['about_content_color'], ENT_QUOTES, 'UTF-8') ?>" class="mt-1 block h-12 w-full cursor-pointer rounded-xl border border-slate-300 bg-white p-2">
                 </label>
                 <div>
-                    <label for="about_image" class="block text-sm font-semibold text-slate-700">Section image <span class="font-normal text-slate-500">(PNG, JPEG, or WebP; up to 5 MB)</span></label>
-                    <img src="../<?= htmlspecialchars($settings['about_image'], ENT_QUOTES, 'UTF-8') ?>" alt="Current About section image" class="mt-3 h-16 max-w-48 rounded-xl border border-slate-200 object-contain">
-                    <?php if ($settings['about_image'] !== $defaults['about_image']): ?>
-                        <label class="mt-3 flex items-center gap-2 text-sm text-slate-600">
-                            <input type="checkbox" name="remove_image" value="1" class="rounded border-slate-300">
-                            Use the default image instead
-                        </label>
-                    <?php endif; ?>
-                    <input id="about_image" name="about_image" type="file" accept="image/png,image/jpeg,image/webp" class="mt-3 block w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
+                    <div class="flex flex-wrap items-end justify-between gap-2">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700" for="about_images">About section images <span class="font-normal text-slate-500">(up to 4 images; PNG, JPEG, or WebP; 10 MB each)</span></label>
+                            <p class="mt-1 text-xs text-slate-500">The homepage shows these as a carousel. Keep or remove existing images, then add more.</p>
+                        </div>
+                    </div>
+                    <div id="about-image-list" class="mt-4 grid gap-3 sm:grid-cols-2">
+                        <?php foreach ($aboutImages as $imageIndex => $aboutImagePath): ?>
+                            <div class="about-image-item flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                                <input type="hidden" name="about_existing_images[]" value="<?= htmlspecialchars((string) $aboutImagePath, ENT_QUOTES, 'UTF-8') ?>">
+                                <img src="../<?= htmlspecialchars((string) $aboutImagePath, ENT_QUOTES, 'UTF-8') ?>" alt="About image <?= $imageIndex + 1 ?>" class="h-16 w-20 shrink-0 rounded-lg bg-white object-contain">
+                                <span class="min-w-0 flex-1 text-xs font-medium text-slate-600">Image <?= $imageIndex + 1 ?><?= $imageIndex === 0 ? ' · First slide' : '' ?></span>
+                                <button type="button" data-remove-about-image aria-label="Delete About image <?= $imageIndex + 1 ?>" title="Delete image" class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-red-200 bg-white text-red-600 transition hover:border-red-300 hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-4 focus:ring-red-100">
+                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 6h18m-2 0-.9 14H5.9L5 6m4 0V4h6v2m-5 4v6m4-6v6" /></svg>
+                                </button>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                    <label for="about_images" class="mt-4 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-blue-200 bg-blue-50/60 px-5 py-6 text-center transition hover:border-blue-400 hover:bg-blue-50">
+                        <span class="text-sm font-bold text-blue-800">Choose additional images</span>
+                        <span class="mt-1 text-xs text-slate-500">Select multiple images at once</span>
+                        <input id="about_images" name="about_images[]" type="file" multiple accept="image/png,image/jpeg,image/webp" class="sr-only">
+                    </label>
+                    <div id="about-upload-preview" class="mt-3 grid gap-3 sm:grid-cols-2" aria-live="polite"></div>
+                    <button type="button" id="clear-about-uploads" class="mt-2 hidden rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">Clear selected uploads</button>
+                    <p id="about-image-count" class="mt-2 text-xs text-slate-500" aria-live="polite">Maximum 4 images total. Remove an existing image above to make room.</p>
                 </div>
                     </div>
                 </details>
@@ -633,6 +733,83 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         const fallback = row.classList.contains('about-card-row') ? 'New information card' : 'New leadership profile';
         title.textContent = field.value.trim() || fallback;
     });
+    const aboutImageInput = document.getElementById('about_images');
+    const aboutUploadPreview = document.getElementById('about-upload-preview');
+    const clearAboutUploads = document.getElementById('clear-about-uploads');
+    const aboutImageCount = document.getElementById('about-image-count');
+    const aboutForm = aboutImageInput.closest('form');
+    let aboutPreviewUrls = [];
+    const updateAboutImageCount = () => {
+        const total = document.querySelectorAll('#about-image-list .about-image-item').length + aboutImageInput.files.length;
+        const oversizedImage = [...aboutImageInput.files].some((file) => file.size > 10 * 1024 * 1024);
+        aboutImageCount.textContent = oversizedImage
+            ? 'Each image must be 10 MB or smaller. Remove any larger selected image.'
+            : total > 4
+            ? `You selected ${total} images. Keep the total at 4 or fewer.`
+            : `${total} of 4 images selected. Remove an existing image above to make room.`;
+        aboutImageCount.classList.toggle('text-red-700', total > 4 || oversizedImage);
+        aboutImageCount.classList.toggle('text-slate-500', total <= 4 && !oversizedImage);
+        return { total, oversizedImage };
+    };
+    const renderAboutUploadPreview = () => {
+        aboutPreviewUrls.forEach((url) => URL.revokeObjectURL(url));
+        aboutPreviewUrls = [];
+        aboutUploadPreview.replaceChildren();
+        [...aboutImageInput.files].forEach((file, index) => {
+            const item = document.createElement('div');
+            item.className = 'flex items-center gap-3 rounded-xl border border-blue-100 bg-white p-3';
+            const image = document.createElement('img');
+            const previewUrl = URL.createObjectURL(file);
+            aboutPreviewUrls.push(previewUrl);
+            image.src = previewUrl;
+            image.alt = `Selected About image ${index + 1}`;
+            image.className = 'h-16 w-20 shrink-0 rounded-lg bg-slate-50 object-contain';
+            const name = document.createElement('span');
+            name.className = 'min-w-0 flex-1 break-all text-xs font-medium text-slate-600';
+            name.textContent = file.name;
+            const removeButton = document.createElement('button');
+            removeButton.type = 'button';
+            removeButton.dataset.removeAboutUpload = String(index);
+            removeButton.setAttribute('aria-label', `Delete selected image ${index + 1}`);
+            removeButton.title = 'Delete image';
+            removeButton.className = 'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-red-200 bg-white text-red-600 transition hover:border-red-300 hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-4 focus:ring-red-100';
+            removeButton.innerHTML = '<svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 6h18m-2 0-.9 14H5.9L5 6m4 0V4h6v2m-5 4v6m4-6v6" /></svg>';
+            item.append(image, name, removeButton);
+            aboutUploadPreview.append(item);
+        });
+        clearAboutUploads.classList.toggle('hidden', aboutImageInput.files.length === 0);
+        updateAboutImageCount();
+    };
+    aboutImageInput.addEventListener('change', renderAboutUploadPreview);
+    clearAboutUploads.addEventListener('click', () => {
+        aboutImageInput.value = '';
+        renderAboutUploadPreview();
+    });
+    aboutForm.addEventListener('submit', (event) => {
+        const { total, oversizedImage } = updateAboutImageCount();
+        if (total > 4 || oversizedImage) {
+            event.preventDefault();
+            aboutImageCount.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    });
+    document.addEventListener('click', (event) => {
+        const uploadButton = event.target.closest('[data-remove-about-upload]');
+        if (uploadButton) {
+            const files = [...aboutImageInput.files];
+            files.splice(Number(uploadButton.dataset.removeAboutUpload), 1);
+            const transfer = new DataTransfer();
+            files.forEach((file) => transfer.items.add(file));
+            aboutImageInput.files = transfer.files;
+            renderAboutUploadPreview();
+            return;
+        }
+        const button = event.target.closest('[data-remove-about-image]');
+        if (button) {
+            button.closest('.about-image-item').remove();
+            updateAboutImageCount();
+        }
+    });
+    updateAboutImageCount();
 
     document.querySelectorAll('[data-size-input]').forEach((input) => {
         const output = document.querySelector(`[data-size-output="${input.name}"]`);

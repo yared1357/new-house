@@ -13,6 +13,10 @@ $aboutLeadership = $pdo->query('SELECT name, title, bio, image_path FROM about_l
 $aboutTitle = trim((string) ($aboutSettings['about_title'] ?? '')) ?: 'A Better Way to Find Your Next Home';
 $aboutContent = trim((string) ($aboutSettings['about_content'] ?? '')) ?: 'At ' . $siteBranding['site_name'] . ', we help people find a home that fits their needs. Contact our team to learn more about our properties and services.';
 $aboutImage = (string) ($aboutSettings['about_image'] ?? 'assets/images/house.jpg');
+$aboutImages = $pdo->query('SELECT image_path FROM about_images ORDER BY sort_order, id')->fetchAll(PDO::FETCH_COLUMN);
+if (!$aboutImages) {
+    $aboutImages = [$aboutImage];
+}
 $aboutTitleColor = is_string($aboutSettings['about_title_color'] ?? null) && preg_match('/^#[0-9a-fA-F]{6}$/', $aboutSettings['about_title_color']) ? $aboutSettings['about_title_color'] : '#111827';
 $aboutContentColor = is_string($aboutSettings['about_content_color'] ?? null) && preg_match('/^#[0-9a-fA-F]{6}$/', $aboutSettings['about_content_color']) ? $aboutSettings['about_content_color'] : '#111827';
 $aboutAlignment = in_array($aboutSettings['about_alignment'] ?? '', ['left', 'center', 'right'], true) ? $aboutSettings['about_alignment'] : 'left';
@@ -762,13 +766,26 @@ unset($_SESSION['contact_msg']);
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="relative grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12 lg:gap-10">
                 <div class="lg:col-span-6">
-                    <div class="relative aspect-[4/3] min-h-[280px] overflow-hidden rounded-[2.5rem] bg-slate-200 shadow-xl shadow-slate-900/10 lg:aspect-auto lg:min-h-[380px]">
-                        <img src="<?= htmlspecialchars($aboutImage, ENT_QUOTES, 'UTF-8') ?>"
-                            alt="" aria-hidden="true"
-                            class="absolute inset-0 h-full w-full scale-110 object-cover opacity-40 blur-2xl">
-                        <img src="<?= htmlspecialchars($aboutImage, ENT_QUOTES, 'UTF-8') ?>"
-                            alt="<?= htmlspecialchars($aboutTitle, ENT_QUOTES, 'UTF-8') ?>"
-                            class="relative z-10 h-full w-full object-contain">
+                    <div class="about-image-carousel relative aspect-[4/3] min-h-[280px] overflow-hidden rounded-[2.5rem] bg-slate-200 shadow-xl shadow-slate-900/10 lg:aspect-auto lg:min-h-[380px]" aria-label="About section images">
+                        <?php foreach ($aboutImages as $imageIndex => $imagePath): ?>
+                            <div data-about-slide class="absolute inset-0 transition-opacity duration-500 <?= $imageIndex === 0 ? 'opacity-100' : 'pointer-events-none opacity-0' ?>" <?= $imageIndex === 0 ? '' : 'aria-hidden="true"' ?>>
+                                <img src="<?= htmlspecialchars((string) $imagePath, ENT_QUOTES, 'UTF-8') ?>" alt="" aria-hidden="true" class="absolute inset-0 h-full w-full scale-110 object-cover opacity-40 blur-2xl">
+                                <img src="<?= htmlspecialchars((string) $imagePath, ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($imageIndex === 0 ? $aboutTitle : $aboutTitle . ' — image ' . ($imageIndex + 1), ENT_QUOTES, 'UTF-8') ?>" class="relative z-10 h-full w-full object-contain">
+                            </div>
+                        <?php endforeach; ?>
+                        <?php if (count($aboutImages) > 1): ?>
+                            <button type="button" data-about-image-prev aria-label="Previous About image" class="absolute left-3 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/60 bg-slate-950/45 text-white shadow-lg backdrop-blur transition hover:bg-slate-950/65 focus:outline-none focus:ring-4 focus:ring-white/40">
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m15 19-7-7 7-7" /></svg>
+                            </button>
+                            <button type="button" data-about-image-next aria-label="Next About image" class="absolute right-3 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/60 bg-slate-950/45 text-white shadow-lg backdrop-blur transition hover:bg-slate-950/65 focus:outline-none focus:ring-4 focus:ring-white/40">
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 5 7 7-7 7" /></svg>
+                            </button>
+                            <div class="absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full bg-slate-950/40 px-3 py-2 backdrop-blur" aria-label="Choose About image">
+                                <?php foreach ($aboutImages as $imageIndex => $_imagePath): ?>
+                                    <button type="button" data-about-image-dot="<?= $imageIndex ?>" aria-label="Show About image <?= $imageIndex + 1 ?>" aria-current="<?= $imageIndex === 0 ? 'true' : 'false' ?>" class="h-2.5 w-2.5 rounded-full bg-white/60 transition-all aria-[current=true]:w-6 aria-[current=true]:bg-white"></button>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php endif; ?>
                     </div>
                 </div>
 
@@ -861,9 +878,26 @@ unset($_SESSION['contact_msg']);
             <button type="button" id="closeAboutDialog" aria-label="Close About details" class="absolute right-4 top-4 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-white/70 bg-white/90 text-slate-700 shadow-lg backdrop-blur transition hover:bg-white focus:outline-none focus:ring-4 focus:ring-sky-200">
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m6 6 12 12M18 6 6 18" /></svg>
             </button>
-            <div class="relative flex min-h-64 items-center justify-center overflow-hidden bg-slate-100 p-4 sm:min-h-80 sm:p-6 lg:min-h-[420px]">
-                <img src="<?= htmlspecialchars($aboutImage, ENT_QUOTES, 'UTF-8') ?>" alt="" aria-hidden="true" class="absolute inset-0 h-full w-full scale-110 object-cover opacity-40 blur-2xl">
-                <img src="<?= htmlspecialchars($aboutImage, ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($aboutTitle, ENT_QUOTES, 'UTF-8') ?>" class="relative z-10 block h-auto max-h-[70vh] w-auto max-w-full rounded-2xl object-contain lg:max-h-[60vh]">
+            <div class="about-image-carousel relative flex h-[55vh] min-h-64 max-h-[620px] items-center justify-center overflow-hidden bg-slate-100 p-4 sm:min-h-80 sm:p-6" aria-label="About section images">
+                <?php foreach ($aboutImages as $imageIndex => $imagePath): ?>
+                    <div data-about-slide class="absolute inset-0 flex items-center justify-center p-4 transition-opacity duration-500 sm:p-6 <?= $imageIndex === 0 ? 'opacity-100' : 'pointer-events-none opacity-0' ?>" <?= $imageIndex === 0 ? '' : 'aria-hidden="true"' ?>>
+                        <img src="<?= htmlspecialchars((string) $imagePath, ENT_QUOTES, 'UTF-8') ?>" alt="" aria-hidden="true" class="absolute inset-0 h-full w-full scale-110 object-cover opacity-40 blur-2xl">
+                        <img src="<?= htmlspecialchars((string) $imagePath, ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($imageIndex === 0 ? $aboutTitle : $aboutTitle . ' — image ' . ($imageIndex + 1), ENT_QUOTES, 'UTF-8') ?>" class="relative z-10 block h-auto max-h-full w-auto max-w-full rounded-2xl object-contain">
+                    </div>
+                <?php endforeach; ?>
+                <?php if (count($aboutImages) > 1): ?>
+                    <button type="button" data-about-image-prev aria-label="Previous About image" class="absolute left-3 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/60 bg-slate-950/45 text-white shadow-lg backdrop-blur transition hover:bg-slate-950/65 focus:outline-none focus:ring-4 focus:ring-white/40">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m15 19-7-7 7-7" /></svg>
+                    </button>
+                    <button type="button" data-about-image-next aria-label="Next About image" class="absolute right-3 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/60 bg-slate-950/45 text-white shadow-lg backdrop-blur transition hover:bg-slate-950/65 focus:outline-none focus:ring-4 focus:ring-white/40">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 5 7 7-7 7" /></svg>
+                    </button>
+                    <div class="absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full bg-slate-950/40 px-3 py-2 backdrop-blur" aria-label="Choose About image">
+                        <?php foreach ($aboutImages as $imageIndex => $_imagePath): ?>
+                            <button type="button" data-about-image-dot="<?= $imageIndex ?>" aria-label="Show About image <?= $imageIndex + 1 ?>" aria-current="<?= $imageIndex === 0 ? 'true' : 'false' ?>" class="h-2.5 w-2.5 rounded-full bg-white/60 transition-all aria-[current=true]:w-6 aria-[current=true]:bg-white"></button>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
             </div>
             <div class="w-full p-6 sm:p-9 lg:px-[10%] lg:py-10">
                 <p class="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-sky-700"><?= htmlspecialchars($siteBranding['site_name'], ENT_QUOTES, 'UTF-8') ?></p>
@@ -1056,7 +1090,7 @@ unset($_SESSION['contact_msg']);
                         <?php if (!empty($siteBranding['logo_path'])): ?>
                             <?php render_site_brand($siteBranding, 'h-8 max-w-12', ''); ?>
                         <?php else: ?>
-                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-lg font-bold text-white"><?= htmlspecialchars(strtoupper(substr($siteBranding['site_name'], 0, 1))) ?></span>
+                            <span class="site-footer-accent flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-lg font-bold"><?= htmlspecialchars(strtoupper(substr($siteBranding['site_name'], 0, 1))) ?></span>
                         <?php endif; ?>
                         <span class="site-brand-name font-serif text-2xl font-bold tracking-tight"><?= htmlspecialchars($siteBranding['site_name']) ?></span>
                     </div>
@@ -1067,7 +1101,7 @@ unset($_SESSION['contact_msg']);
                                 <a href="<?= htmlspecialchars($socialLink['url'], ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer"
                                     aria-label="<?= htmlspecialchars($socialLink['platform'], ENT_QUOTES, 'UTF-8') ?>"
                                     title="<?= htmlspecialchars($socialLink['platform'], ENT_QUOTES, 'UTF-8') ?>"
-                                    class="flex h-10 w-10 items-center justify-center rounded-full bg-gray-800 text-white transition-colors hover:bg-brand-600">
+                                    class="site-footer-accent flex h-10 w-10 items-center justify-center rounded-full transition-colors">
                                     <?php render_social_platform_icon($socialLink['platform']); ?>
                                 </a>
                             <?php endforeach; ?>
@@ -1145,7 +1179,7 @@ unset($_SESSION['contact_msg']);
                         <input type="email" name="email" placeholder="Your Email Address" required
                             class="min-w-0 flex-1 bg-gray-800 border border-gray-700 text-white text-sm rounded-lg focus:ring-brand-500 focus:border-brand-500 px-3 py-3 placeholder-gray-500">
                         <button type="submit" name="subscribe" aria-label="Subscribe"
-                            class="inline-flex h-12 w-12 shrink-0 items-center justify-center bg-brand-600 hover:bg-brand-700 text-white rounded-lg transition-colors focus:outline-none focus:ring-4 focus:ring-brand-500/30">
+                            class="site-footer-accent inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-lg transition-colors focus:outline-none focus:ring-4 focus:ring-current/30">
                             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13" />
                             </svg>
@@ -1200,6 +1234,9 @@ unset($_SESSION['contact_msg']);
             aboutReadMore.addEventListener('click', () => {
                 if (aboutReadMoreDialog instanceof HTMLDialogElement) {
                     aboutReadMoreDialog.showModal();
+                    aboutReadMoreDialog.querySelectorAll('.about-image-carousel').forEach((carousel) => {
+                        carousel.dispatchEvent(new Event('aboutdialogopen'));
+                    });
                     aboutReadMore.setAttribute('aria-expanded', 'true');
                 }
             });
@@ -1213,6 +1250,62 @@ unset($_SESSION['contact_msg']);
             window.addEventListener('resize', updateAboutReadMore);
             updateAboutReadMore();
         }
+
+        document.querySelectorAll('.about-image-carousel').forEach((carousel) => {
+            const slides = [...carousel.querySelectorAll('[data-about-slide]')];
+            if (slides.length < 2) return;
+            const dots = [...carousel.querySelectorAll('[data-about-image-dot]')];
+            const dialog = carousel.closest('dialog');
+            const previousButton = carousel.querySelector('[data-about-image-prev]');
+            const nextButton = carousel.querySelector('[data-about-image-next]');
+            let activeIndex = 0;
+            let timer;
+            const stopAutoplay = () => {
+                window.clearInterval(timer);
+                timer = undefined;
+            };
+            const showSlide = (index) => {
+                activeIndex = (index + slides.length) % slides.length;
+                slides.forEach((slide, slideIndex) => {
+                    const active = slideIndex === activeIndex;
+                    slide.classList.toggle('opacity-100', active);
+                    slide.classList.toggle('opacity-0', !active);
+                    slide.classList.toggle('pointer-events-none', !active);
+                    slide.setAttribute('aria-hidden', String(!active));
+                });
+                dots.forEach((dot, dotIndex) => dot.setAttribute('aria-current', String(dotIndex === activeIndex)));
+            };
+            const startAutoplay = () => {
+                stopAutoplay();
+                if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && (!dialog || dialog.open)) {
+                    timer = window.setInterval(() => showSlide(activeIndex + 1), 6000);
+                }
+            };
+            previousButton?.addEventListener('click', () => {
+                showSlide(activeIndex - 1);
+                startAutoplay();
+            });
+            nextButton?.addEventListener('click', () => {
+                showSlide(activeIndex + 1);
+                startAutoplay();
+            });
+            dots.forEach((dot) => dot.addEventListener('click', () => {
+                showSlide(Number(dot.dataset.aboutImageDot));
+                startAutoplay();
+            }));
+            carousel.addEventListener('mouseenter', stopAutoplay);
+            carousel.addEventListener('mouseleave', startAutoplay);
+            carousel.addEventListener('focusin', stopAutoplay);
+            carousel.addEventListener('focusout', (event) => {
+                if (!carousel.contains(event.relatedTarget)) startAutoplay();
+            });
+            if (dialog) {
+                dialog.addEventListener('close', stopAutoplay);
+                carousel.addEventListener('aboutdialogopen', startAutoplay);
+            }
+            showSlide(0);
+            startAutoplay();
+        });
 
         const aboutCardsTrack = document.getElementById('aboutCardsTrack');
         if (aboutCardsTrack) {

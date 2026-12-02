@@ -165,10 +165,40 @@ function render_site_branding_styles(array $settings): void
         }
         .site-public-footer {
             background-color: var(--site-footer-background) !important;
+            border-color: color-mix(in srgb, var(--site-footer-text) 24%, var(--site-footer-background)) !important;
         }
         .site-public-footer input,
         .site-public-footer button {
             color: var(--site-footer-text) !important;
+        }
+        .site-public-footer :is(input, textarea, select) {
+            background-color: color-mix(in srgb, var(--site-footer-text) 8%, var(--site-footer-background)) !important;
+            border-color: color-mix(in srgb, var(--site-footer-text) 30%, var(--site-footer-background)) !important;
+            color: var(--site-footer-text) !important;
+        }
+        .site-public-footer :is(input, textarea, select)::placeholder {
+            color: var(--site-footer-text) !important;
+            opacity: 1;
+        }
+        .site-public-footer .site-footer-accent {
+            background-color: color-mix(in srgb, var(--site-footer-background) 82%, var(--site-footer-text)) !important;
+        }
+        .site-public-footer .site-footer-accent:hover,
+        .site-public-footer .site-footer-accent:focus-visible {
+            background-color: color-mix(in srgb, var(--site-footer-background) 72%, var(--site-footer-text)) !important;
+        }
+        .site-public-footer :is(a, button, input, textarea, select):focus-visible {
+            outline: 2px solid var(--site-footer-text);
+            outline-offset: 3px;
+        }
+        .site-public-footer hr,
+        .site-public-footer [class*="border-t"],
+        .site-public-footer [class*="border-b"] {
+            border-color: color-mix(in srgb, var(--site-footer-text) 24%, var(--site-footer-background)) !important;
+        }
+        .site-public-footer #subscribe-alert {
+            background-color: color-mix(in srgb, var(--site-footer-text) 10%, var(--site-footer-background)) !important;
+            border-color: color-mix(in srgb, var(--site-footer-text) 32%, var(--site-footer-background)) !important;
         }
     </style>
     <?php

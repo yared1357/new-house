@@ -66,6 +66,14 @@ CREATE TABLE IF NOT EXISTS `about_info_cards` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE IF NOT EXISTS `about_images` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `image_path` varchar(255) NOT NULL,
+  `sort_order` int(10) unsigned NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_about_images_path` (`image_path`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS `about_leadership` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `name` varchar(160) NOT NULL DEFAULT '',
