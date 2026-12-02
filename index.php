@@ -1088,7 +1088,7 @@ unset($_SESSION['contact_msg']);
                 <div>
                     <div class="flex items-center gap-2 mb-6">
                         <?php if (!empty($siteBranding['logo_path'])): ?>
-                            <?php render_site_brand($siteBranding, 'h-8 max-w-12', ''); ?>
+                            <?php render_site_brand($siteBranding, 'h-8 max-w-12 rounded-lg', ''); ?>
                         <?php else: ?>
                             <span class="site-footer-accent flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-lg font-bold"><?= htmlspecialchars(strtoupper(substr($siteBranding['site_name'], 0, 1))) ?></span>
                         <?php endif; ?>
