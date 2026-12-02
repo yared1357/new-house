@@ -355,22 +355,22 @@ unset($_SESSION['contact_msg']);
                 </div>
 
                 <!-- Desktop Menu -->
-                <nav class="hidden md:flex items-center gap-1 bg-gray-50 p-1.5 rounded-full border border-gray-100">
+                <nav class="site-public-nav hidden md:flex items-center gap-1 rounded-full p-1.5">
                     <a href="index.php"
-                        class="px-6 py-2.5 rounded-full text-brand-600 bg-white shadow-sm font-black text-xs uppercase tracking-widest transition-all">Home</a>
+                        class="rounded-full px-6 py-2.5 font-black text-xs uppercase tracking-widest transition-colors">Home</a>
                     <a href="#properties"
-                        class="px-6 py-2.5 rounded-full text-brand-600 bg-white shadow-sm font-black text-xs uppercase tracking-widest transition-all">Properties</a>
+                        class="rounded-full px-6 py-2.5 font-black text-xs uppercase tracking-widest transition-colors">Properties</a>
                     <a href="#about"
-                        class="px-6 py-2.5 rounded-full text-brand-600 bg-white shadow-sm font-black text-xs uppercase tracking-widest transition-all">About</a>
+                        class="rounded-full px-6 py-2.5 font-black text-xs uppercase tracking-widest transition-colors">About</a>
                     <a href="#contact"
-                        class="px-6 py-2.5 rounded-full text-brand-600 bg-white shadow-sm font-black text-xs uppercase tracking-widest transition-all">Contact</a>
+                        class="rounded-full px-6 py-2.5 font-black text-xs uppercase tracking-widest transition-colors">Contact</a>
                 </nav>
 
                 <!-- Public navigation action -->
                 <div class="flex items-center space-x-4">
                     <?php if ($companyPhone !== ''): ?>
                         <a href="tel:<?= htmlspecialchars(preg_replace('/[^0-9+]/', '', $companyPhone), ENT_QUOTES, 'UTF-8') ?>"
-                            class="flex h-10 w-10 items-center justify-center rounded-full border border-emerald-100 bg-emerald-50 text-emerald-700 shadow-sm transition hover:bg-emerald-100 focus:outline-none focus:ring-4 focus:ring-emerald-200"
+                            class="site-header-phone flex h-10 w-10 items-center justify-center rounded-full border shadow-sm transition focus:outline-none focus:ring-4 focus:ring-current/20"
                             aria-label="Call <?= htmlspecialchars($companyPhone, ENT_QUOTES, 'UTF-8') ?>" title="Call us">
                             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 5.75A2.75 2.75 0 0 1 5.75 3h2.1a1 1 0 0 1 .97.76l1.05 4.18a1 1 0 0 1-.5 1.12l-1.53.92a11.05 11.05 0 0 0 6.18 6.18l.92-1.53a1 1 0 0 1 1.12-.5l4.18 1.05a1 1 0 0 1 .76.97v2.1A2.75 2.75 0 0 1 18.25 21h-.5C10.16 21 3 13.84 3 5.75z" />

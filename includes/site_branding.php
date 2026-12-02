@@ -124,6 +124,41 @@ function render_site_branding_styles(array $settings): void
         .site-public-header .site-brand-name {
             color: var(--site-header-text) !important;
         }
+        .site-public-header .site-public-nav {
+            background-color: transparent;
+            border-color: transparent;
+        }
+        .site-public-header .site-public-nav a {
+            background-color: transparent !important;
+            box-shadow: none !important;
+            color: var(--site-header-text) !important;
+        }
+        .site-public-header .site-public-nav a:hover,
+        .site-public-header .site-public-nav a:focus-visible {
+            background-color: rgba(127, 127, 127, 0.14) !important;
+        }
+        .site-public-header .site-public-nav a:focus-visible {
+            outline: 2px solid currentColor;
+            outline-offset: 2px;
+        }
+        .site-public-header a.site-header-phone {
+            border-color: color-mix(in srgb, var(--site-header-text) 24%, transparent) !important;
+            background-color: color-mix(in srgb, var(--site-header-text) 10%, transparent) !important;
+            color: var(--site-header-text) !important;
+        }
+        .site-public-header a.site-header-phone:hover,
+        .site-public-header a.site-header-phone:focus-visible {
+            background-color: color-mix(in srgb, var(--site-header-text) 18%, transparent) !important;
+        }
+        .site-public-header a.site-header-phone svg {
+            color: var(--site-header-text) !important;
+        }
+        @supports not (background-color: color-mix(in srgb, black, transparent)) {
+            .site-public-header a.site-header-phone {
+                border-color: var(--site-header-text) !important;
+                background-color: transparent !important;
+            }
+        }
         .site-public-footer,
         .site-public-footer *:not(input):not(button) {
             color: var(--site-footer-text) !important;

@@ -370,6 +370,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <form method="post" enctype="multipart/form-data" class="space-y-6 rounded-2xl border border-slate-200 bg-white p-5 md:p-7">
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['about_csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
                 <input type="hidden" name="MAX_FILE_SIZE" value="5242880">
+                <details class="group rounded-xl border border-slate-200">
+                    <summary class="cursor-pointer list-none px-5 py-4 font-bold text-slate-900 marker:hidden">
+                        <span class="flex items-center justify-between gap-3">
+                            <span>Main About Content & Design</span>
+                            <span class="inline-flex shrink-0 items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600 transition group-open:border-blue-200 group-open:bg-blue-50 group-open:text-blue-700">
+                                <span class="group-open:hidden">Expand</span><span class="hidden group-open:inline">Collapse</span>
+                                <svg class="h-4 w-4 transition-transform group-open:rotate-45" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14M5 12h14" /></svg>
+                            </span>
+                        </span>
+                    </summary>
+                    <div class="space-y-6 border-t border-slate-100 p-5">
                 <label class="block text-sm font-semibold text-slate-700">Section title
                     <input name="about_title" maxlength="160" required value="<?= htmlspecialchars($settings['about_title'], ENT_QUOTES, 'UTF-8') ?>" class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal">
                 </label>
@@ -442,24 +453,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <?php endif; ?>
                     <input id="about_image" name="about_image" type="file" accept="image/png,image/jpeg,image/webp" class="mt-3 block w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
                 </div>
+                    </div>
+                </details>
                 <details class="group rounded-xl border border-slate-200">
                     <summary class="cursor-pointer list-none px-5 py-4 font-bold text-slate-900 marker:hidden">
-                        <span class="flex items-center justify-between">Custom About cards <span class="text-sm font-normal text-slate-500">Click to open or close</span></span>
+                        <span class="flex items-center justify-between gap-3">
+                            <span>Vision, Mission, Values & Other Cards</span>
+                            <span class="inline-flex shrink-0 items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600 transition group-open:border-blue-200 group-open:bg-blue-50 group-open:text-blue-700">
+                                <span class="group-open:hidden">Expand</span><span class="hidden group-open:inline">Collapse</span>
+                                <svg class="h-4 w-4 transition-transform group-open:rotate-45" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14M5 12h14" /></svg>
+                            </span>
+                        </span>
                     </summary>
                     <div class="space-y-4 border-t border-slate-100 p-5">
-                        <p class="text-sm text-slate-500">Add cards with any title and description, in any language. Empty cards are hidden.</p>
+                        <p class="text-sm text-slate-500">Add a Vision, Mission, Values, or any other titled information card. Write the title and description yourself; Amharic and other languages are supported. Empty cards are hidden.</p>
                         <div id="about-cards-list" class="space-y-4">
                             <?php foreach ($aboutCards ?: [['title' => '', 'content' => '']] as $rowIndex => $card): ?>
                                 <div class="about-card-row rounded-xl border border-slate-200 p-4">
                                     <div class="mb-4 flex items-center justify-between">
-                                        <h3 class="font-semibold text-slate-800">About card</h3>
-                                        <button type="button" data-remove-row class="text-sm font-semibold text-red-600 hover:text-red-700">Remove</button>
+                                        <h3 class="font-semibold text-slate-800">Vision, mission, value or other card</h3>
+                                        <button type="button" data-remove-row class="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700 transition hover:border-red-300 hover:bg-red-100">
+                                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4h6v3m-9 0h12" /></svg>
+                                            Remove
+                                        </button>
                                     </div>
                                     <label class="block text-sm font-semibold text-slate-700">Card title
-                                        <input name="about_cards[<?= $rowIndex ?>][title]" maxlength="160" value="<?= htmlspecialchars((string) ($card['title'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal">
+                                        <input name="about_cards[<?= $rowIndex ?>][title]" maxlength="160" placeholder="e.g. Vision, Mission, Values, or Goal" value="<?= htmlspecialchars((string) ($card['title'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal">
                                     </label>
                                     <label class="mt-4 block text-sm font-semibold text-slate-700">Content
-                                        <textarea name="about_cards[<?= $rowIndex ?>][content]" rows="4" maxlength="3000" class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal"><?= htmlspecialchars((string) ($card['content'] ?? ''), ENT_QUOTES, 'UTF-8') ?></textarea>
+                                        <textarea name="about_cards[<?= $rowIndex ?>][content]" rows="4" maxlength="3000" placeholder="Write the information for this card." class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal"><?= htmlspecialchars((string) ($card['content'] ?? ''), ENT_QUOTES, 'UTF-8') ?></textarea>
                                     </label>
                                 </div>
                             <?php endforeach; ?>
@@ -469,16 +491,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </details>
                 <details class="group rounded-xl border border-slate-200">
                     <summary class="cursor-pointer list-none px-5 py-4 font-bold text-slate-900 marker:hidden">
-                        <span class="flex items-center justify-between">Leadership profiles <span class="text-sm font-normal text-slate-500">Click to open or close</span></span>
+                        <span class="flex items-center justify-between gap-3">
+                            <span>Leadership Profiles — CEO, Co-Founder & Other Profiles</span>
+                            <span class="inline-flex shrink-0 items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600 transition group-open:border-blue-200 group-open:bg-blue-50 group-open:text-blue-700">
+                                <span class="group-open:hidden">Expand</span><span class="hidden group-open:inline">Collapse</span>
+                                <svg class="h-4 w-4 transition-transform group-open:rotate-45" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14M5 12h14" /></svg>
+                            </span>
+                        </span>
                     </summary>
                     <div class="space-y-4 border-t border-slate-100 p-5">
-                        <p class="text-sm text-slate-500">Add a CEO, co-founder, or anyone else. Enter your own role or title, including Amharic. Each profile is optional.</p>
+                        <p class="text-sm text-slate-500">Add a CEO, co-founder, or any other leadership profile. Each profile is optional.</p>
                         <div id="leadership-list" class="space-y-4">
                             <?php foreach ($aboutLeadership ?: [['name' => '', 'title' => '', 'bio' => '', 'image_path' => '']] as $rowIndex => $person): ?>
                                 <div class="leadership-row rounded-xl border border-slate-200 p-4">
                                     <div class="mb-4 flex items-center justify-between">
                                         <h3 class="font-semibold text-slate-800">Profile</h3>
-                                        <button type="button" data-remove-row class="text-sm font-semibold text-red-600 hover:text-red-700">Remove</button>
+                                        <button type="button" data-remove-row class="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700 transition hover:border-red-300 hover:bg-red-100">
+                                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4h6v3m-9 0h12" /></svg>
+                                            Remove
+                                        </button>
                                     </div>
                                     <input type="hidden" name="about_leadership[<?= $rowIndex ?>][image]" value="<?= htmlspecialchars((string) ($person['image_path'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
                                     <?php if (!empty($person['image_path'])): ?>
@@ -492,8 +523,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                         <label class="block text-sm font-semibold text-slate-700">Name
                                             <input name="about_leadership[<?= $rowIndex ?>][name]" maxlength="160" value="<?= htmlspecialchars((string) ($person['name'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal">
                                         </label>
-                                        <label class="block text-sm font-semibold text-slate-700">Your title or role
-                                            <input name="about_leadership[<?= $rowIndex ?>][title]" maxlength="160" value="<?= htmlspecialchars((string) ($person['title'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" placeholder="CEO, Co-founder, or any title" class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal">
+                                        <label class="block text-sm font-semibold text-slate-700">Your title or role <span class="font-normal text-slate-400">(optional)</span>
+                                            <input name="about_leadership[<?= $rowIndex ?>][title]" maxlength="160" value="<?= htmlspecialchars((string) ($person['title'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" placeholder="e.g. CEO, Co-founder, or any title" class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal">
                                         </label>
                                     </div>
                                     <label class="mt-4 block text-sm font-semibold text-slate-700">Biography
@@ -518,18 +549,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </body>
 <template id="about-card-template">
     <div class="about-card-row rounded-xl border border-slate-200 p-4">
-        <div class="mb-4 flex items-center justify-between"><h3 class="font-semibold text-slate-800">About card</h3><button type="button" data-remove-row class="text-sm font-semibold text-red-600">Remove</button></div>
-        <label class="block text-sm font-semibold text-slate-700">Card title<input name="about_cards[__INDEX__][title]" maxlength="160" class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal"></label>
-        <label class="mt-4 block text-sm font-semibold text-slate-700">Content<textarea name="about_cards[__INDEX__][content]" rows="4" maxlength="3000" class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal"></textarea></label>
+        <div class="mb-4 flex items-center justify-between"><h3 class="font-semibold text-slate-800">Vision, mission, value or other card</h3><button type="button" data-remove-row class="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4h6v3m-9 0h12" /></svg>Remove</button></div>
+        <label class="block text-sm font-semibold text-slate-700">Card title<input name="about_cards[__INDEX__][title]" maxlength="160" placeholder="e.g. Vision, Mission, Values, or Goal" class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal"></label>
+        <label class="mt-4 block text-sm font-semibold text-slate-700">Content<textarea name="about_cards[__INDEX__][content]" rows="4" maxlength="3000" placeholder="Write the information for this card." class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal"></textarea></label>
     </div>
 </template>
 <template id="leadership-template">
     <div class="leadership-row rounded-xl border border-slate-200 p-4">
-        <div class="mb-4 flex items-center justify-between"><h3 class="font-semibold text-slate-800">Profile</h3><button type="button" data-remove-row class="text-sm font-semibold text-red-600">Remove</button></div>
+        <div class="mb-4 flex items-center justify-between"><h3 class="font-semibold text-slate-800">Leadership profile</h3><button type="button" data-remove-row class="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4h6v3m-9 0h12" /></svg>Remove</button></div>
         <input type="hidden" name="about_leadership[__INDEX__][image]" value="">
         <div class="grid gap-4 sm:grid-cols-2">
             <label class="block text-sm font-semibold text-slate-700">Name<input name="about_leadership[__INDEX__][name]" maxlength="160" class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal"></label>
-            <label class="block text-sm font-semibold text-slate-700">Your title or role<input name="about_leadership[__INDEX__][title]" maxlength="160" placeholder="CEO, Co-founder, or any title" class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal"></label>
+            <label class="block text-sm font-semibold text-slate-700">Your title or role <span class="font-normal text-slate-400">(optional)</span><input name="about_leadership[__INDEX__][title]" maxlength="160" placeholder="e.g. CEO, Co-founder, or any title" class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal"></label>
         </div>
         <label class="mt-4 block text-sm font-semibold text-slate-700">Biography<textarea name="about_leadership[__INDEX__][bio]" rows="4" maxlength="3000" class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal"></textarea></label>
         <label class="mt-4 block text-sm font-semibold text-slate-700">Photo <span class="font-normal text-slate-500">(optional; PNG, JPEG, or WebP; up to 5 MB)</span><input type="file" name="leadership_images[__INDEX__]" accept="image/png,image/jpeg,image/webp" class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 text-sm"></label>
