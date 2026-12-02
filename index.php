@@ -792,10 +792,10 @@ unset($_SESSION['contact_msg']);
 
             <?php if ($aboutPrinciples): ?>
                 <?php $aboutCardThemes = [
-                    ['surface' => 'from-sky-50 via-white to-cyan-50/80', 'border' => 'border-sky-100', 'accent' => 'bg-sky-500', 'icon' => 'bg-sky-100 text-sky-700', 'title' => 'text-sky-950', 'copy' => 'text-slate-600'],
-                    ['surface' => 'from-emerald-50 via-white to-teal-50/80', 'border' => 'border-emerald-100', 'accent' => 'bg-emerald-500', 'icon' => 'bg-emerald-100 text-emerald-700', 'title' => 'text-emerald-950', 'copy' => 'text-slate-600'],
-                    ['surface' => 'from-violet-50 via-white to-fuchsia-50/70', 'border' => 'border-violet-100', 'accent' => 'bg-violet-500', 'icon' => 'bg-violet-100 text-violet-700', 'title' => 'text-violet-950', 'copy' => 'text-slate-600'],
-                    ['surface' => 'from-amber-50 via-white to-orange-50/80', 'border' => 'border-amber-100', 'accent' => 'bg-amber-500', 'icon' => 'bg-amber-100 text-amber-700', 'title' => 'text-amber-950', 'copy' => 'text-slate-600'],
+                    ['surface' => 'from-sky-100 via-cyan-50 to-blue-100', 'border' => 'border-sky-200', 'title' => 'text-sky-950', 'copy' => 'text-slate-700'],
+                    ['surface' => 'from-emerald-100 via-teal-50 to-green-100', 'border' => 'border-emerald-200', 'title' => 'text-emerald-950', 'copy' => 'text-slate-700'],
+                    ['surface' => 'from-violet-100 via-purple-50 to-fuchsia-100', 'border' => 'border-violet-200', 'title' => 'text-violet-950', 'copy' => 'text-slate-700'],
+                    ['surface' => 'from-amber-100 via-orange-50 to-yellow-100', 'border' => 'border-amber-200', 'title' => 'text-amber-950', 'copy' => 'text-slate-700'],
                 ]; ?>
                 <div class="relative mt-8">
                     <div class="mb-3 flex items-center justify-between gap-3">
@@ -812,8 +812,7 @@ unset($_SESSION['contact_msg']);
                     <div id="aboutCardsTrack" class="about-cards-track flex snap-x snap-mandatory items-stretch gap-5 overflow-x-auto overscroll-x-contain pb-3">
                     <?php foreach ($aboutPrinciples as $cardIndex => $card): ?>
                         <?php $theme = $aboutCardThemes[$cardIndex % count($aboutCardThemes)]; ?>
-                        <article class="group relative isolate flex min-h-56 w-[88%] shrink-0 snap-start flex-col overflow-hidden rounded-[1.75rem] border <?= $theme['border'] ?> bg-gradient-to-br <?= $theme['surface'] ?> p-6 shadow-lg shadow-slate-900/[0.06] transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/10 sm:w-[calc(50%-0.625rem)] sm:p-7 lg:w-[calc(25%-0.9375rem)]">
-                            <div class="absolute -right-10 -top-12 -z-10 h-36 w-36 rounded-full <?= $theme['icon'] ?> opacity-40 blur-2xl transition duration-300 group-hover:scale-125"></div>
+                        <article class="group relative flex min-h-56 w-[88%] shrink-0 snap-start flex-col overflow-hidden rounded-[1.75rem] border <?= $theme['border'] ?> bg-gradient-to-br <?= $theme['surface'] ?> p-6 shadow-lg shadow-slate-900/10 transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/15 sm:w-[calc(50%-0.625rem)] sm:p-7 lg:w-[calc(25%-0.9375rem)]">
                             <h3 class="mb-3 break-words text-xl font-bold leading-snug <?= $theme['title'] ?>"><?= htmlspecialchars((string) $card['title'], ENT_QUOTES, 'UTF-8') ?></h3>
                             <p class="whitespace-pre-line text-sm leading-7 <?= $theme['copy'] ?>"><?= nl2br(htmlspecialchars((string) $card['content'], ENT_QUOTES, 'UTF-8')) ?></p>
                         </article>
@@ -856,6 +855,30 @@ unset($_SESSION['contact_msg']);
             <?php endif; ?>
         </div>
     </section>
+
+    <dialog id="aboutReadMoreDialog" aria-labelledby="aboutDialogTitle" class="m-auto max-h-[92vh] w-[calc(100%-2rem)] max-w-5xl overflow-hidden rounded-[2rem] bg-transparent p-0 shadow-2xl backdrop:bg-slate-950/70 backdrop:backdrop-blur-sm lg:w-[80vw] lg:max-w-none">
+        <div class="relative grid max-h-[92vh] overflow-y-auto rounded-[2rem] bg-white">
+            <button type="button" id="closeAboutDialog" aria-label="Close About details" class="absolute right-4 top-4 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-white/70 bg-white/90 text-slate-700 shadow-lg backdrop-blur transition hover:bg-white focus:outline-none focus:ring-4 focus:ring-sky-200">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m6 6 12 12M18 6 6 18" /></svg>
+            </button>
+            <div class="relative flex min-h-64 items-center justify-center overflow-hidden bg-slate-100 p-4 sm:min-h-80 sm:p-6 lg:min-h-[420px]">
+                <img src="<?= htmlspecialchars($aboutImage, ENT_QUOTES, 'UTF-8') ?>" alt="" aria-hidden="true" class="absolute inset-0 h-full w-full scale-110 object-cover opacity-40 blur-2xl">
+                <img src="<?= htmlspecialchars($aboutImage, ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($aboutTitle, ENT_QUOTES, 'UTF-8') ?>" class="relative z-10 block h-auto max-h-[70vh] w-auto max-w-full rounded-2xl object-contain lg:max-h-[60vh]">
+            </div>
+            <div class="w-full p-6 sm:p-9 lg:px-[10%] lg:py-10">
+                <p class="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-sky-700"><?= htmlspecialchars($siteBranding['site_name'], ENT_QUOTES, 'UTF-8') ?></p>
+                <h2 id="aboutDialogTitle" style="color: <?= htmlspecialchars($aboutTitleColor, ENT_QUOTES, 'UTF-8') ?>; font-family: <?= htmlspecialchars($aboutTitleFont, ENT_QUOTES, 'UTF-8') ?>; font-size: clamp(24px, 3vw, <?= $aboutTitleSize ?>px)" class="<?= $aboutTitleWeight ?> <?= $aboutTitleStyle ?> mb-4 break-words leading-tight tracking-tight">
+                    <?= htmlspecialchars($aboutTitle, ENT_QUOTES, 'UTF-8') ?>
+                </h2>
+                <div style="color: <?= htmlspecialchars($aboutContentColor, ENT_QUOTES, 'UTF-8') ?>; font-family: <?= htmlspecialchars($aboutContentFont, ENT_QUOTES, 'UTF-8') ?>; font-size: <?= $aboutContentSize ?>px" class="<?= $aboutContentWeight ?> <?= $aboutContentStyle ?> whitespace-pre-line leading-relaxed">
+                    <?= htmlspecialchars($aboutContent, ENT_QUOTES, 'UTF-8') ?>
+                </div>
+                <button type="button" data-close-about-dialog class="mt-8 inline-flex items-center justify-center rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white transition hover:bg-slate-700 focus:outline-none focus:ring-4 focus:ring-slate-300">
+                    Close
+                </button>
+            </div>
+        </div>
+    </dialog>
 
     <!-- Floating contact action -->
     <div id="contact" class="fixed bottom-24 right-5 z-[110] sm:bottom-8 sm:right-8">
@@ -1168,20 +1191,24 @@ unset($_SESSION['contact_msg']);
 
         const aboutDescription = document.getElementById('aboutDescription');
         const aboutReadMore = document.getElementById('aboutReadMore');
+        const aboutReadMoreDialog = document.getElementById('aboutReadMoreDialog');
         if (aboutDescription && aboutReadMore) {
             const updateAboutReadMore = () => {
-                const expanded = aboutReadMore.getAttribute('aria-expanded') === 'true';
-                if (expanded) aboutDescription.classList.add('about-content-collapsed');
                 const isLong = aboutDescription.scrollHeight > aboutDescription.clientHeight + 1;
-                if (expanded) aboutDescription.classList.remove('about-content-collapsed');
                 aboutReadMore.classList.toggle('hidden', !isLong);
             };
             aboutReadMore.addEventListener('click', () => {
-                const expanded = aboutReadMore.getAttribute('aria-expanded') === 'true';
-                aboutReadMore.setAttribute('aria-expanded', String(!expanded));
-                aboutDescription.classList.toggle('about-content-collapsed', expanded);
-                aboutReadMore.textContent = expanded ? 'Read more' : 'Read less';
-                updateAboutReadMore();
+                if (aboutReadMoreDialog instanceof HTMLDialogElement) {
+                    aboutReadMoreDialog.showModal();
+                    aboutReadMore.setAttribute('aria-expanded', 'true');
+                }
+            });
+            aboutReadMoreDialog?.addEventListener('close', () => aboutReadMore.setAttribute('aria-expanded', 'false'));
+            document.querySelectorAll('#closeAboutDialog, [data-close-about-dialog]').forEach((button) => {
+                button.addEventListener('click', () => aboutReadMoreDialog?.close());
+            });
+            aboutReadMoreDialog?.addEventListener('click', (event) => {
+                if (event.target === aboutReadMoreDialog) aboutReadMoreDialog.close();
             });
             window.addEventListener('resize', updateAboutReadMore);
             updateAboutReadMore();
