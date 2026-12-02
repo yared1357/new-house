@@ -302,6 +302,13 @@ unset($_SESSION['contact_msg']);
             object-fit: contain !important;
             object-position: center center !important;
         }
+
+        .about-content-collapsed {
+            display: -webkit-box;
+            overflow: hidden;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 8;
+        }
     </style>
 </head>
 
@@ -734,35 +741,50 @@ unset($_SESSION['contact_msg']);
         <div class="pointer-events-none absolute -left-24 top-12 h-72 w-72 rounded-full bg-sky-100/70 blur-3xl"></div>
         <div class="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-indigo-100/60 blur-3xl"></div>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="relative grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
+            <div class="relative grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12 lg:gap-10">
                 <div class="lg:col-span-6">
-                    <div class="overflow-hidden rounded-[2rem]">
+                    <div class="relative aspect-[4/3] min-h-[280px] overflow-hidden rounded-[2.5rem] bg-slate-200 shadow-xl shadow-slate-900/10 lg:aspect-auto lg:min-h-[380px]">
+                        <img src="<?= htmlspecialchars($aboutImage, ENT_QUOTES, 'UTF-8') ?>"
+                            alt="" aria-hidden="true"
+                            class="absolute inset-0 h-full w-full scale-110 object-cover opacity-40 blur-2xl">
                         <img src="<?= htmlspecialchars($aboutImage, ENT_QUOTES, 'UTF-8') ?>"
                             alt="<?= htmlspecialchars($aboutTitle, ENT_QUOTES, 'UTF-8') ?>"
-                            class="h-[320px] w-full rounded-[2rem] object-contain sm:h-[420px] lg:h-[520px]">
+                            class="relative z-10 h-full w-full object-contain">
                     </div>
                 </div>
 
                 <div class="lg:col-span-6">
-                    <div class="rounded-[2rem] border border-white/80 bg-white/90 p-6 shadow-xl shadow-slate-900/5 backdrop-blur sm:p-8 md:p-10 lg:p-12">
+                    <div class="flex h-full flex-col justify-center rounded-[2rem] border border-white/80 bg-white/90 p-6 shadow-xl shadow-slate-900/5 backdrop-blur sm:p-8 md:p-10 lg:p-12">
                         <h2 style="color: <?= htmlspecialchars($aboutTitleColor, ENT_QUOTES, 'UTF-8') ?>; font-family: <?= htmlspecialchars($aboutTitleFont, ENT_QUOTES, 'UTF-8') ?>; font-size: clamp(<?= max(20, (int) round($aboutTitleSize * 0.72)) ?>px, 3.2vw, <?= $aboutTitleSize ?>px)"
-                            class="<?= $aboutTitleWeight ?> <?= $aboutTitleStyle ?> mb-5 break-words leading-tight tracking-tight text-<?= htmlspecialchars($aboutAlignment, ENT_QUOTES, 'UTF-8') ?>">
+                            class="<?= $aboutTitleWeight ?> <?= $aboutTitleStyle ?> mb-2 break-words leading-tight tracking-tight text-<?= htmlspecialchars($aboutAlignment, ENT_QUOTES, 'UTF-8') ?>">
                             <?= htmlspecialchars($aboutTitle, ENT_QUOTES, 'UTF-8') ?>
                         </h2>
-                        <p style="color: <?= htmlspecialchars($aboutContentColor, ENT_QUOTES, 'UTF-8') ?>; font-family: <?= htmlspecialchars($aboutContentFont, ENT_QUOTES, 'UTF-8') ?>; font-size: <?= $aboutContentSize ?>px"
-                            class="<?= $aboutContentWeight ?> <?= $aboutContentStyle ?> leading-relaxed whitespace-pre-line text-<?= htmlspecialchars($aboutAlignment, ENT_QUOTES, 'UTF-8') ?>">
+                        <p id="aboutDescription" style="color: <?= htmlspecialchars($aboutContentColor, ENT_QUOTES, 'UTF-8') ?>; font-family: <?= htmlspecialchars($aboutContentFont, ENT_QUOTES, 'UTF-8') ?>; font-size: <?= $aboutContentSize ?>px"
+                            class="about-content-collapsed <?= $aboutContentWeight ?> <?= $aboutContentStyle ?> leading-relaxed whitespace-pre-line text-<?= htmlspecialchars($aboutAlignment, ENT_QUOTES, 'UTF-8') ?>">
                             <?= htmlspecialchars($aboutContent, ENT_QUOTES, 'UTF-8') ?>
                         </p>
+                        <button id="aboutReadMore" type="button" aria-controls="aboutDescription" aria-expanded="false"
+                            class="mt-4 hidden self-start rounded-full border border-sky-200 bg-sky-50 px-4 py-2 text-sm font-bold text-sky-800 transition hover:bg-sky-100 focus:outline-none focus:ring-4 focus:ring-sky-100">
+                            Read more
+                        </button>
                     </div>
                 </div>
             </div>
 
             <?php if ($aboutPrinciples): ?>
-                <div class="relative mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    <?php foreach ($aboutPrinciples as $card): ?>
-                        <article class="rounded-3xl border border-white bg-white/90 p-6 shadow-lg shadow-slate-900/5 backdrop-blur sm:p-7">
-                            <h3 class="mb-3 text-lg font-bold text-slate-900"><?= htmlspecialchars((string) $card['title'], ENT_QUOTES, 'UTF-8') ?></h3>
-                            <p class="whitespace-pre-line text-sm leading-7 text-slate-600"><?= nl2br(htmlspecialchars((string) $card['content'], ENT_QUOTES, 'UTF-8')) ?></p>
+                <?php $aboutCardThemes = [
+                    ['surface' => 'from-sky-50 via-white to-cyan-50/80', 'border' => 'border-sky-100', 'accent' => 'bg-sky-500', 'icon' => 'bg-sky-100 text-sky-700', 'title' => 'text-sky-950', 'copy' => 'text-slate-600'],
+                    ['surface' => 'from-emerald-50 via-white to-teal-50/80', 'border' => 'border-emerald-100', 'accent' => 'bg-emerald-500', 'icon' => 'bg-emerald-100 text-emerald-700', 'title' => 'text-emerald-950', 'copy' => 'text-slate-600'],
+                    ['surface' => 'from-violet-50 via-white to-fuchsia-50/70', 'border' => 'border-violet-100', 'accent' => 'bg-violet-500', 'icon' => 'bg-violet-100 text-violet-700', 'title' => 'text-violet-950', 'copy' => 'text-slate-600'],
+                    ['surface' => 'from-amber-50 via-white to-orange-50/80', 'border' => 'border-amber-100', 'accent' => 'bg-amber-500', 'icon' => 'bg-amber-100 text-amber-700', 'title' => 'text-amber-950', 'copy' => 'text-slate-600'],
+                ]; ?>
+                <div class="relative mt-8 grid items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                    <?php foreach ($aboutPrinciples as $cardIndex => $card): ?>
+                        <?php $theme = $aboutCardThemes[$cardIndex % count($aboutCardThemes)]; ?>
+                        <article class="group relative isolate flex min-h-56 flex-col overflow-hidden rounded-[1.75rem] border <?= $theme['border'] ?> bg-gradient-to-br <?= $theme['surface'] ?> p-6 shadow-lg shadow-slate-900/[0.06] transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/10 sm:p-7">
+                            <div class="absolute -right-10 -top-12 -z-10 h-36 w-36 rounded-full <?= $theme['icon'] ?> opacity-40 blur-2xl transition duration-300 group-hover:scale-125"></div>
+                            <h3 class="mb-3 break-words text-xl font-bold leading-snug <?= $theme['title'] ?>"><?= htmlspecialchars((string) $card['title'], ENT_QUOTES, 'UTF-8') ?></h3>
+                            <p class="whitespace-pre-line text-sm leading-7 <?= $theme['copy'] ?>"><?= nl2br(htmlspecialchars((string) $card['content'], ENT_QUOTES, 'UTF-8')) ?></p>
                         </article>
                     <?php endforeach; ?>
                 </div>
@@ -1111,6 +1133,27 @@ unset($_SESSION['contact_msg']);
                 prevEl: ".swiper-button-prev",
             },
         });
+
+        const aboutDescription = document.getElementById('aboutDescription');
+        const aboutReadMore = document.getElementById('aboutReadMore');
+        if (aboutDescription && aboutReadMore) {
+            const updateAboutReadMore = () => {
+                const expanded = aboutReadMore.getAttribute('aria-expanded') === 'true';
+                if (expanded) aboutDescription.classList.add('about-content-collapsed');
+                const isLong = aboutDescription.scrollHeight > aboutDescription.clientHeight + 1;
+                if (expanded) aboutDescription.classList.remove('about-content-collapsed');
+                aboutReadMore.classList.toggle('hidden', !isLong);
+            };
+            aboutReadMore.addEventListener('click', () => {
+                const expanded = aboutReadMore.getAttribute('aria-expanded') === 'true';
+                aboutReadMore.setAttribute('aria-expanded', String(!expanded));
+                aboutDescription.classList.toggle('about-content-collapsed', expanded);
+                aboutReadMore.textContent = expanded ? 'Read more' : 'Read less';
+                updateAboutReadMore();
+            });
+            window.addEventListener('resize', updateAboutReadMore);
+            updateAboutReadMore();
+        }
 
         // Sticky Header Shadow on Scroll
         window.addEventListener('scroll', function () {

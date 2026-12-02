@@ -6,8 +6,8 @@ require_once 'includes/admin_guard.php';
 $currentAdmin = require_admin($pdo);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $title = $_POST['title'];
-    $description = $_POST['description'];
+    $title = is_string($_POST['title'] ?? null) ? trim($_POST['title']) : '';
+    $description = is_string($_POST['description'] ?? null) ? trim($_POST['description']) : '';
 
     $image_path = 'assets/images/hero-1.png';
     if (isset($_FILES['image']) && $_FILES['image']['error'] === 0) {
@@ -91,21 +91,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </header>
 
         <main class="flex flex-1 flex-col overflow-y-auto p-3 md:p-8 custom-scrollbar pt-2">
-            <div class="max-w-xl mx-auto py-2">
+            <div class="mx-auto w-full max-w-4xl py-2">
                 <form id="sliderForm" method="POST" enctype="multipart/form-data"
                     class="space-y-4 pb-20 animate-fade-in">
                     <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 space-y-6">
                         <div class="space-y-1">
                             <label class="text-[10px] font-bold text-gray-500 uppercase tracking-widest ml-1">Slider
-                                Title</label>
-                            <input type="text" name="title" required placeholder="Catchy Headline"
+                                Title <span class="font-medium normal-case tracking-normal text-gray-400">(Optional)</span></label>
+                            <input type="text" name="title" maxlength="255" placeholder="Catchy headline (optional)"
                                 class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-4 py-3.5 focus:ring-2 focus:ring-blue-500/20 outline-none text-sm font-medium">
                         </div>
 
                         <div class="space-y-1">
                             <label
-                                class="text-[10px] font-bold text-gray-500 uppercase tracking-widest ml-1">Description</label>
-                            <textarea name="description" rows="3" placeholder="Supporting text..."
+                                class="text-[10px] font-bold text-gray-500 uppercase tracking-widest ml-1">Description <span class="font-medium normal-case tracking-normal text-gray-400">(Optional)</span></label>
+                            <textarea name="description" rows="4" placeholder="Supporting text (optional)"
                                 class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-4 py-3.5 focus:ring-2 focus:ring-blue-500/20 outline-none text-sm font-medium resize-none"></textarea>
                         </div>
 
