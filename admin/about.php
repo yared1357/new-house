@@ -66,16 +66,11 @@ $defaults = [
     'about_title_italic' => 0,
     'about_content_bold' => 0,
     'about_content_italic' => 0,
-    'about_vision' => '',
-    'about_mission' => '',
-    'about_values' => '',
-    'about_ceo_name' => '',
-    'about_ceo_title' => '',
-    'about_ceo_bio' => '',
-    'about_ceo_image' => null,
 ];
-$stmt = $pdo->query('SELECT about_title, about_content, about_image, about_title_color, about_content_color, about_alignment, about_title_font, about_content_font, about_title_size, about_content_size, about_title_bold, about_title_italic, about_content_bold, about_content_italic, about_vision, about_mission, about_values, about_ceo_name, about_ceo_title, about_ceo_bio, about_ceo_image FROM site_settings WHERE id = 1');
+$stmt = $pdo->query('SELECT about_title, about_content, about_image, about_title_color, about_content_color, about_alignment, about_title_font, about_content_font, about_title_size, about_content_size, about_title_bold, about_title_italic, about_content_bold, about_content_italic FROM site_settings WHERE id = 1');
 $settings = array_merge($defaults, $stmt->fetch(PDO::FETCH_ASSOC) ?: []);
+$aboutCards = $pdo->query('SELECT id, title, content FROM about_info_cards ORDER BY sort_order, id')->fetchAll(PDO::FETCH_ASSOC);
+$aboutLeadership = $pdo->query('SELECT id, name, title, bio, image_path FROM about_leadership ORDER BY sort_order, id')->fetchAll(PDO::FETCH_ASSOC);
 if (!is_string($settings['about_content']) || trim($settings['about_content']) === '') {
     $settings['about_content'] = $defaults['about_content'];
 }
@@ -120,32 +115,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $titleItalic = ($_POST['about_title_italic'] ?? '') === '1' ? 1 : 0;
     $contentBold = ($_POST['about_content_bold'] ?? '') === '1' ? 1 : 0;
     $contentItalic = ($_POST['about_content_italic'] ?? '') === '1' ? 1 : 0;
-    $optionalLimits = [
-        'about_vision' => ['Vision', 3000],
-        'about_mission' => ['Mission', 3000],
-        'about_values' => ['Values', 3000],
-        'about_ceo_name' => ['CEO name', 160],
-        'about_ceo_title' => ['CEO title', 160],
-        'about_ceo_bio' => ['CEO biography', 3000],
-    ];
-    $optionalContent = [];
-    $optionalContentError = '';
-    foreach ($optionalLimits as $field => [$label, $maximum]) {
-        $input = $_POST[$field] ?? '';
-        if (!is_string($input)) {
-            $optionalContentError = 'Enter valid text for ' . strtolower($label) . '.';
-            break;
-        }
-        $value = trim($input);
-        $matches = [];
-        $length = preg_match_all('/./us', $value, $matches);
-        if ($length === false || $length > $maximum) {
-            $optionalContentError = $label . ' must be no more than ' . number_format($maximum) . ' characters.';
-            break;
-        }
-        $optionalContent[$field] = $value;
-    }
-
     if (!is_string($csrfToken) || !hash_equals($_SESSION['about_csrf_token'], $csrfToken)) {
         http_response_code(400);
         $error = 'The request could not be verified. Reload the page and try again.';
@@ -164,30 +133,120 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($titleSize === false || $titleSize < 20 || $titleSize > 56
         || $contentSize === false || $contentSize < 12 || $contentSize > 24) {
         $error = 'Choose a title size from 20–56 px and a description size from 12–24 px.';
-    } elseif ($optionalContentError !== '') {
-        $error = $optionalContentError;
     } else {
         $imagePath = ($_POST['remove_image'] ?? '') === '1'
             ? $defaults['about_image']
             : $settings['about_image'];
-        $ceoImagePath = ($_POST['remove_ceo_image'] ?? '') === '1' ? null : $settings['about_ceo_image'];
         $newImagePaths = [];
+        $cards = [];
+        $leadership = [];
+        $submittedCards = $_POST['about_cards'] ?? [];
+        $submittedLeadership = $_POST['about_leadership'] ?? [];
+        $aboutCards = [];
+        foreach (is_array($submittedCards) ? $submittedCards : [] as $card) {
+            if (is_array($card)) {
+                $aboutCards[] = [
+                    'title' => is_string($card['title'] ?? null) ? $card['title'] : '',
+                    'content' => is_string($card['content'] ?? null) ? $card['content'] : '',
+                ];
+            }
+        }
+        $aboutLeadership = [];
+        foreach (is_array($submittedLeadership) ? $submittedLeadership : [] as $person) {
+            if (is_array($person)) {
+                $aboutLeadership[] = [
+                    'name' => is_string($person['name'] ?? null) ? $person['name'] : '',
+                    'title' => is_string($person['title'] ?? null) ? $person['title'] : '',
+                    'bio' => is_string($person['bio'] ?? null) ? $person['bio'] : '',
+                    'image_path' => is_string($person['image'] ?? null) ? $person['image'] : '',
+                    'remove_image' => ($person['remove_image'] ?? '') === '1',
+                ];
+            }
+        }
+
+        if (!is_array($submittedCards) || count($submittedCards) > 20) {
+            $error = 'Add no more than 20 About cards.';
+        } elseif (!is_array($submittedLeadership) || count($submittedLeadership) > 20) {
+            $error = 'Add no more than 20 leadership profiles.';
+        }
+
+        foreach (is_array($submittedCards) ? $submittedCards : [] as $card) {
+            if ($error !== '') {
+                break;
+            }
+            if (!is_array($card) || !is_string($card['title'] ?? null) || !is_string($card['content'] ?? null)) {
+                $error = 'Enter a valid title and content for each About card.';
+                break;
+            }
+            $cardTitle = trim($card['title']);
+            $cardContent = trim($card['content']);
+            $titleChars = preg_match_all('/./us', $cardTitle, $matches);
+            $contentChars = preg_match_all('/./us', $cardContent, $matches);
+            if ($cardTitle === '' && $cardContent === '') {
+                continue;
+            }
+            if ($cardTitle === '' || $titleChars === false || $titleChars > 160
+                || $cardContent === '' || $contentChars === false || $contentChars > 3000) {
+                $error = 'Each About card needs a title (up to 160 characters) and content (up to 3,000 characters).';
+                break;
+            }
+            $cards[] = ['title' => $cardTitle, 'content' => $cardContent];
+        }
+
+        foreach (is_array($submittedLeadership) ? $submittedLeadership : [] as $index => $person) {
+            if ($error !== '') {
+                break;
+            }
+            if (!is_array($person)) {
+                $error = 'Enter valid information for each leadership profile.';
+                break;
+            }
+            $name = is_string($person['name'] ?? null) ? trim($person['name']) : '';
+            $role = is_string($person['title'] ?? null) ? trim($person['title']) : '';
+            $bio = is_string($person['bio'] ?? null) ? trim($person['bio']) : '';
+            $image = is_string($person['image'] ?? null) ? trim($person['image']) : '';
+            foreach ([[$name, 160], [$role, 160], [$bio, 3000]] as [$value, $maximum]) {
+                $characters = preg_match_all('/./us', $value, $matches);
+                if ($characters === false || $characters > $maximum) {
+                    $error = 'Leadership names and titles must be 160 characters or fewer, and biographies 3,000 characters or fewer.';
+                    break 2;
+                }
+            }
+            if ($image !== '' && !preg_match('#^assets/uploads/about/(ceo|leader)_[a-f0-9]{32}\.(png|jpg|webp)$#', $image)) {
+                $error = 'A leadership image reference is invalid. Reload the page and try again.';
+                break;
+            }
+            $fileUpload = [];
+            foreach (['name', 'type', 'tmp_name', 'error', 'size'] as $fileField) {
+                $fileUpload[$fileField] = $_FILES['leadership_images'][$fileField][$index] ?? ($fileField === 'error' ? UPLOAD_ERR_NO_FILE : '');
+            }
+            $newLeaderImage = save_about_upload($fileUpload, 'leader_', $error);
+            if ($newLeaderImage !== null) {
+                $newImagePaths[] = $newLeaderImage;
+                $image = $newLeaderImage;
+            } elseif (($person['remove_image'] ?? '') === '1') {
+                $image = '';
+            }
+            if ($error !== '') {
+                break;
+            }
+            if ($name !== '' || $role !== '' || $bio !== '' || $image !== '') {
+                $leadership[] = ['name' => $name, 'title' => $role, 'bio' => $bio, 'image_path' => $image];
+            }
+        }
+
         $newImagePath = save_about_upload($_FILES['about_image'] ?? null, 'about_', $error);
         if ($newImagePath !== null) {
             $newImagePaths[] = $newImagePath;
             $imagePath = $newImagePath;
         }
-        $newCeoImagePath = save_about_upload($_FILES['about_ceo_image'] ?? null, 'ceo_', $error);
-        if ($newCeoImagePath !== null) {
-            $newImagePaths[] = $newCeoImagePath;
-            $ceoImagePath = $newCeoImagePath;
-        }
 
         if ($error === '') {
             try {
+                $pdo->beginTransaction();
                 $stmt = $pdo->prepare(
-                    'INSERT INTO site_settings (id, about_title, about_content, about_image, about_title_color, about_content_color, about_alignment, about_title_font, about_content_font, about_title_size, about_content_size, about_title_bold, about_title_italic, about_content_bold, about_content_italic, about_vision, about_mission, about_values, about_ceo_name, about_ceo_title, about_ceo_bio, about_ceo_image)
-                     VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    'INSERT INTO site_settings (id, about_title, about_content, about_image, about_title_color, about_content_color, about_alignment, about_title_font, about_content_font, about_title_size, about_content_size, about_title_bold, about_title_italic, about_content_bold, about_content_italic)
+                     VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                      ON DUPLICATE KEY UPDATE
                         about_title = VALUES(about_title),
                         about_content = VALUES(about_content),
@@ -202,23 +261,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         about_title_bold = VALUES(about_title_bold),
                         about_title_italic = VALUES(about_title_italic),
                         about_content_bold = VALUES(about_content_bold),
-                        about_content_italic = VALUES(about_content_italic),
-                        about_vision = VALUES(about_vision),
-                        about_mission = VALUES(about_mission),
-                        about_values = VALUES(about_values),
-                        about_ceo_name = VALUES(about_ceo_name),
-                        about_ceo_title = VALUES(about_ceo_title),
-                        about_ceo_bio = VALUES(about_ceo_bio),
-                        about_ceo_image = VALUES(about_ceo_image)'
+                        about_content_italic = VALUES(about_content_italic)'
                 );
                 $stmt->execute([
                     $title, $content, $imagePath, $titleColor, $contentColor, $alignment,
                     $titleFont, $contentFont, $titleSize, $contentSize, $titleBold, $titleItalic,
                     $contentBold, $contentItalic,
-                    $optionalContent['about_vision'], $optionalContent['about_mission'], $optionalContent['about_values'],
-                    $optionalContent['about_ceo_name'], $optionalContent['about_ceo_title'], $optionalContent['about_ceo_bio'],
-                    $ceoImagePath,
                 ]);
+                $pdo->exec('DELETE FROM about_info_cards');
+                $cardStatement = $pdo->prepare('INSERT INTO about_info_cards (title, content, sort_order) VALUES (?, ?, ?)');
+                foreach ($cards as $position => $card) {
+                    $cardStatement->execute([$card['title'], $card['content'], $position]);
+                }
+                $pdo->exec('DELETE FROM about_leadership');
+                $leaderStatement = $pdo->prepare('INSERT INTO about_leadership (name, title, bio, image_path, sort_order) VALUES (?, ?, ?, ?, ?)');
+                foreach ($leadership as $position => $person) {
+                    $leaderStatement->execute([$person['name'], $person['title'], $person['bio'], $person['image_path'] ?: null, $position]);
+                }
+                $pdo->commit();
 
                 if ($imagePath !== $settings['about_image']
                     && preg_match('#^assets/uploads/about/about_[a-f0-9]{32}\.(png|jpg|webp)$#', (string) $settings['about_image'])) {
@@ -227,17 +287,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         error_log('Unable to remove the replaced About image: ' . $oldImage);
                     }
                 }
-                if ($ceoImagePath !== $settings['about_ceo_image']
-                    && preg_match('#^assets/uploads/about/ceo_[a-f0-9]{32}\.(png|jpg|webp)$#', (string) $settings['about_ceo_image'])) {
-                    $oldCeoImage = dirname(__DIR__) . '/' . $settings['about_ceo_image'];
-                    if (is_file($oldCeoImage) && !unlink($oldCeoImage)) {
-                        error_log('Unable to remove the replaced CEO image: ' . $oldCeoImage);
+                $retainedLeaderImages = array_filter(array_column($leadership, 'image_path'));
+                foreach (array_column($aboutLeadership, 'image_path') as $oldLeaderImagePath) {
+                    if ($oldLeaderImagePath && !in_array($oldLeaderImagePath, $retainedLeaderImages, true)
+                        && preg_match('#^assets/uploads/about/(ceo|leader)_[a-f0-9]{32}\.(png|jpg|webp)$#', $oldLeaderImagePath)) {
+                        $oldLeaderImage = dirname(__DIR__) . '/' . $oldLeaderImagePath;
+                        if (is_file($oldLeaderImage) && !unlink($oldLeaderImage)) {
+                            error_log('Unable to remove an unused leadership image: ' . $oldLeaderImage);
+                        }
                     }
                 }
 
                 header('Location: about.php?msg=saved');
                 exit();
             } catch (PDOException $e) {
+                if ($pdo->inTransaction()) {
+                    $pdo->rollBack();
+                }
                 foreach ($newImagePaths as $newPath) {
                     $newImage = dirname(__DIR__) . '/' . $newPath;
                     if (is_file($newImage) && !unlink($newImage)) {
@@ -272,14 +338,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $settings['about_title_italic'] = $titleItalic;
     $settings['about_content_bold'] = $contentBold;
     $settings['about_content_italic'] = $contentItalic;
-    foreach ($optionalContent ?? [] as $field => $value) {
-        $settings[$field] = $value;
-    }
     if ($error === '' && isset($imagePath)) {
         $settings['about_image'] = $imagePath;
-    }
-    if ($error === '' && isset($ceoImagePath)) {
-        $settings['about_ceo_image'] = $ceoImagePath;
     }
 }
 ?>
@@ -382,51 +442,72 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <?php endif; ?>
                     <input id="about_image" name="about_image" type="file" accept="image/png,image/jpeg,image/webp" class="mt-3 block w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
                 </div>
-                <section class="space-y-5 border-t border-slate-100 pt-6">
-                    <div>
-                        <h2 class="text-lg font-bold text-slate-900">Vision, mission & values</h2>
-                        <p class="mt-1 text-sm text-slate-500">All fields are optional. Leave a field blank to hide its card from the homepage.</p>
+                <details class="group rounded-xl border border-slate-200">
+                    <summary class="cursor-pointer list-none px-5 py-4 font-bold text-slate-900 marker:hidden">
+                        <span class="flex items-center justify-between">Custom About cards <span class="text-sm font-normal text-slate-500">Click to open or close</span></span>
+                    </summary>
+                    <div class="space-y-4 border-t border-slate-100 p-5">
+                        <p class="text-sm text-slate-500">Add cards with any title and description, in any language. Empty cards are hidden.</p>
+                        <div id="about-cards-list" class="space-y-4">
+                            <?php foreach ($aboutCards ?: [['title' => '', 'content' => '']] as $rowIndex => $card): ?>
+                                <div class="about-card-row rounded-xl border border-slate-200 p-4">
+                                    <div class="mb-4 flex items-center justify-between">
+                                        <h3 class="font-semibold text-slate-800">About card</h3>
+                                        <button type="button" data-remove-row class="text-sm font-semibold text-red-600 hover:text-red-700">Remove</button>
+                                    </div>
+                                    <label class="block text-sm font-semibold text-slate-700">Card title
+                                        <input name="about_cards[<?= $rowIndex ?>][title]" maxlength="160" value="<?= htmlspecialchars((string) ($card['title'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal">
+                                    </label>
+                                    <label class="mt-4 block text-sm font-semibold text-slate-700">Content
+                                        <textarea name="about_cards[<?= $rowIndex ?>][content]" rows="4" maxlength="3000" class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal"><?= htmlspecialchars((string) ($card['content'] ?? ''), ENT_QUOTES, 'UTF-8') ?></textarea>
+                                    </label>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                        <button type="button" data-add-row="about-card-template" data-target="about-cards-list" class="rounded-xl border border-blue-200 px-4 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50">+ Add About card</button>
                     </div>
-                    <div class="grid gap-5 md:grid-cols-3">
-                        <?php foreach ([
-                            'about_vision' => ['Vision', 'Describe your long-term vision.', 3000],
-                            'about_mission' => ['Mission', 'Describe what your company does and why.', 3000],
-                            'about_values' => ['Values', 'Share the principles that guide your company.', 3000],
-                        ] as $field => [$label, $placeholder, $maximum]): ?>
-                            <label class="block text-sm font-semibold text-slate-700"><?= $label ?> <span class="font-normal text-slate-400">(optional)</span>
-                                <textarea name="<?= $field ?>" rows="5" maxlength="<?= $maximum ?>" placeholder="<?= htmlspecialchars($placeholder, ENT_QUOTES, 'UTF-8') ?>" class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal"><?= htmlspecialchars((string) $settings[$field], ENT_QUOTES, 'UTF-8') ?></textarea>
-                            </label>
-                        <?php endforeach; ?>
+                </details>
+                <details class="group rounded-xl border border-slate-200">
+                    <summary class="cursor-pointer list-none px-5 py-4 font-bold text-slate-900 marker:hidden">
+                        <span class="flex items-center justify-between">Leadership profiles <span class="text-sm font-normal text-slate-500">Click to open or close</span></span>
+                    </summary>
+                    <div class="space-y-4 border-t border-slate-100 p-5">
+                        <p class="text-sm text-slate-500">Add a CEO, co-founder, or anyone else. Enter your own role or title, including Amharic. Each profile is optional.</p>
+                        <div id="leadership-list" class="space-y-4">
+                            <?php foreach ($aboutLeadership ?: [['name' => '', 'title' => '', 'bio' => '', 'image_path' => '']] as $rowIndex => $person): ?>
+                                <div class="leadership-row rounded-xl border border-slate-200 p-4">
+                                    <div class="mb-4 flex items-center justify-between">
+                                        <h3 class="font-semibold text-slate-800">Profile</h3>
+                                        <button type="button" data-remove-row class="text-sm font-semibold text-red-600 hover:text-red-700">Remove</button>
+                                    </div>
+                                    <input type="hidden" name="about_leadership[<?= $rowIndex ?>][image]" value="<?= htmlspecialchars((string) ($person['image_path'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
+                                    <?php if (!empty($person['image_path'])): ?>
+                                        <img src="../<?= htmlspecialchars($person['image_path'], ENT_QUOTES, 'UTF-8') ?>" alt="Current leadership profile photo" class="mb-3 h-24 w-24 rounded-2xl border border-slate-200 object-cover">
+                                        <label class="mb-3 flex items-center gap-2 text-sm text-slate-600">
+                                            <input type="checkbox" name="about_leadership[<?= $rowIndex ?>][remove_image]" value="1" <?= !empty($person['remove_image']) ? 'checked' : '' ?> class="rounded border-slate-300">
+                                            Remove photo
+                                        </label>
+                                    <?php endif; ?>
+                                    <div class="grid gap-4 sm:grid-cols-2">
+                                        <label class="block text-sm font-semibold text-slate-700">Name
+                                            <input name="about_leadership[<?= $rowIndex ?>][name]" maxlength="160" value="<?= htmlspecialchars((string) ($person['name'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal">
+                                        </label>
+                                        <label class="block text-sm font-semibold text-slate-700">Your title or role
+                                            <input name="about_leadership[<?= $rowIndex ?>][title]" maxlength="160" value="<?= htmlspecialchars((string) ($person['title'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" placeholder="CEO, Co-founder, or any title" class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal">
+                                        </label>
+                                    </div>
+                                    <label class="mt-4 block text-sm font-semibold text-slate-700">Biography
+                                        <textarea name="about_leadership[<?= $rowIndex ?>][bio]" rows="4" maxlength="3000" class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal"><?= htmlspecialchars((string) ($person['bio'] ?? ''), ENT_QUOTES, 'UTF-8') ?></textarea>
+                                    </label>
+                                    <label class="mt-4 block text-sm font-semibold text-slate-700">Photo <span class="font-normal text-slate-500">(optional; PNG, JPEG, or WebP; up to 5 MB)</span>
+                                        <input type="file" name="leadership_images[<?= $rowIndex ?>]" accept="image/png,image/jpeg,image/webp" class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
+                                    </label>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                        <button type="button" data-add-row="leadership-template" data-target="leadership-list" class="rounded-xl border border-blue-200 px-4 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50">+ Add profile</button>
                     </div>
-                </section>
-                <section class="space-y-5 border-t border-slate-100 pt-6">
-                    <div>
-                        <h2 class="text-lg font-bold text-slate-900">CEO profile</h2>
-                        <p class="mt-1 text-sm text-slate-500">Optional. Add any details you want to show. The profile card appears when at least one field is filled.</p>
-                    </div>
-                    <div class="grid gap-5 sm:grid-cols-2">
-                        <label class="block text-sm font-semibold text-slate-700">CEO name <span class="font-normal text-slate-400">(optional)</span>
-                            <input name="about_ceo_name" maxlength="160" value="<?= htmlspecialchars((string) $settings['about_ceo_name'], ENT_QUOTES, 'UTF-8') ?>" placeholder="Full name" class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal">
-                        </label>
-                        <label class="block text-sm font-semibold text-slate-700">Role or title <span class="font-normal text-slate-400">(optional)</span>
-                            <input name="about_ceo_title" maxlength="160" value="<?= htmlspecialchars((string) $settings['about_ceo_title'], ENT_QUOTES, 'UTF-8') ?>" placeholder="Chief Executive Officer" class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal">
-                        </label>
-                    </div>
-                    <label class="block text-sm font-semibold text-slate-700">CEO biography <span class="font-normal text-slate-400">(optional)</span>
-                        <textarea name="about_ceo_bio" rows="4" maxlength="3000" placeholder="A short introduction about the CEO." class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal"><?= htmlspecialchars((string) $settings['about_ceo_bio'], ENT_QUOTES, 'UTF-8') ?></textarea>
-                    </label>
-                    <div>
-                        <label for="about_ceo_image" class="block text-sm font-semibold text-slate-700">CEO photo <span class="font-normal text-slate-500">(optional; PNG, JPEG, or WebP; up to 5 MB)</span></label>
-                        <?php if (!empty($settings['about_ceo_image'])): ?>
-                            <img src="../<?= htmlspecialchars($settings['about_ceo_image'], ENT_QUOTES, 'UTF-8') ?>" alt="Current CEO photo" class="mt-3 h-24 w-24 rounded-2xl border border-slate-200 object-cover">
-                            <label class="mt-3 flex items-center gap-2 text-sm text-slate-600">
-                                <input type="checkbox" name="remove_ceo_image" value="1" class="rounded border-slate-300">
-                                Remove CEO photo
-                            </label>
-                        <?php endif; ?>
-                        <input id="about_ceo_image" name="about_ceo_image" type="file" accept="image/png,image/jpeg,image/webp" class="mt-3 block w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
-                    </div>
-                </section>
+                </details>
                 <div class="flex justify-end border-t border-slate-100 pt-5">
                     <button type="submit" class="rounded-xl bg-blue-600 px-6 py-3 font-bold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200">Save About Section</button>
                 </div>
@@ -435,7 +516,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <?php include 'includes/footer.php'; ?>
     </main>
 </body>
+<template id="about-card-template">
+    <div class="about-card-row rounded-xl border border-slate-200 p-4">
+        <div class="mb-4 flex items-center justify-between"><h3 class="font-semibold text-slate-800">About card</h3><button type="button" data-remove-row class="text-sm font-semibold text-red-600">Remove</button></div>
+        <label class="block text-sm font-semibold text-slate-700">Card title<input name="about_cards[__INDEX__][title]" maxlength="160" class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal"></label>
+        <label class="mt-4 block text-sm font-semibold text-slate-700">Content<textarea name="about_cards[__INDEX__][content]" rows="4" maxlength="3000" class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal"></textarea></label>
+    </div>
+</template>
+<template id="leadership-template">
+    <div class="leadership-row rounded-xl border border-slate-200 p-4">
+        <div class="mb-4 flex items-center justify-between"><h3 class="font-semibold text-slate-800">Profile</h3><button type="button" data-remove-row class="text-sm font-semibold text-red-600">Remove</button></div>
+        <input type="hidden" name="about_leadership[__INDEX__][image]" value="">
+        <div class="grid gap-4 sm:grid-cols-2">
+            <label class="block text-sm font-semibold text-slate-700">Name<input name="about_leadership[__INDEX__][name]" maxlength="160" class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal"></label>
+            <label class="block text-sm font-semibold text-slate-700">Your title or role<input name="about_leadership[__INDEX__][title]" maxlength="160" placeholder="CEO, Co-founder, or any title" class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal"></label>
+        </div>
+        <label class="mt-4 block text-sm font-semibold text-slate-700">Biography<textarea name="about_leadership[__INDEX__][bio]" rows="4" maxlength="3000" class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal"></textarea></label>
+        <label class="mt-4 block text-sm font-semibold text-slate-700">Photo <span class="font-normal text-slate-500">(optional; PNG, JPEG, or WebP; up to 5 MB)</span><input type="file" name="leadership_images[__INDEX__]" accept="image/png,image/jpeg,image/webp" class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 text-sm"></label>
+    </div>
+</template>
 <script>
+    let nextRowIndex = Math.max(
+        ...[...document.querySelectorAll('[name^="about_cards["], [name^="about_leadership["]')]
+            .map((field) => Number(field.name.match(/\[(\d+)\]/)?.[1] ?? -1) + 1),
+        0
+    );
+    document.querySelectorAll('[data-add-row]').forEach((button) => {
+        button.addEventListener('click', () => {
+            const template = document.getElementById(button.dataset.addRow);
+            const target = document.getElementById(button.dataset.target);
+            target.insertAdjacentHTML('beforeend', template.innerHTML.replaceAll('__INDEX__', String(nextRowIndex++)));
+        });
+    });
+    document.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-remove-row]');
+        if (button) button.closest('.about-card-row, .leadership-row').remove();
+    });
+
     document.querySelectorAll('[data-size-input]').forEach((input) => {
         const output = document.querySelector(`[data-size-output="${input.name}"]`);
         const update = () => { output.value = `${input.value} px`; output.textContent = `${input.value} px`; };

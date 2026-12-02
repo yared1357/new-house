@@ -6,8 +6,10 @@ session_start();
 
 $siteBranding = get_site_branding($pdo);
 $aboutSettings = $pdo->query(
-    'SELECT about_title, about_content, about_image, about_title_color, about_content_color, about_alignment, about_title_font, about_content_font, about_title_size, about_content_size, about_title_bold, about_title_italic, about_content_bold, about_content_italic, about_vision, about_mission, about_values, about_ceo_name, about_ceo_title, about_ceo_bio, about_ceo_image FROM site_settings WHERE id = 1'
+    'SELECT about_title, about_content, about_image, about_title_color, about_content_color, about_alignment, about_title_font, about_content_font, about_title_size, about_content_size, about_title_bold, about_title_italic, about_content_bold, about_content_italic FROM site_settings WHERE id = 1'
 )->fetch(PDO::FETCH_ASSOC) ?: [];
+$aboutPrinciples = $pdo->query('SELECT title, content FROM about_info_cards ORDER BY sort_order, id')->fetchAll(PDO::FETCH_ASSOC);
+$aboutLeadership = $pdo->query('SELECT name, title, bio, image_path FROM about_leadership ORDER BY sort_order, id')->fetchAll(PDO::FETCH_ASSOC);
 $aboutTitle = trim((string) ($aboutSettings['about_title'] ?? '')) ?: 'A Better Way to Find Your Next Home';
 $aboutContent = trim((string) ($aboutSettings['about_content'] ?? '')) ?: 'At ' . $siteBranding['site_name'] . ', we help people find a home that fits their needs. Contact our team to learn more about our properties and services.';
 $aboutImage = (string) ($aboutSettings['about_image'] ?? 'assets/images/house.jpg');
@@ -33,18 +35,12 @@ $aboutTitleWeight = (int) ($aboutSettings['about_title_bold'] ?? 1) === 1 ? 'fon
 $aboutTitleStyle = (int) ($aboutSettings['about_title_italic'] ?? 0) === 1 ? 'italic' : 'not-italic';
 $aboutContentWeight = (int) ($aboutSettings['about_content_bold'] ?? 0) === 1 ? 'font-bold' : 'font-normal';
 $aboutContentStyle = (int) ($aboutSettings['about_content_italic'] ?? 0) === 1 ? 'italic' : 'not-italic';
-$aboutPrinciples = [
-    'Vision' => trim((string) ($aboutSettings['about_vision'] ?? '')),
-    'Mission' => trim((string) ($aboutSettings['about_mission'] ?? '')),
-    'Values' => trim((string) ($aboutSettings['about_values'] ?? '')),
-];
-$aboutCeo = [
-    'name' => trim((string) ($aboutSettings['about_ceo_name'] ?? '')),
-    'title' => trim((string) ($aboutSettings['about_ceo_title'] ?? '')),
-    'bio' => trim((string) ($aboutSettings['about_ceo_bio'] ?? '')),
-    'image' => trim((string) ($aboutSettings['about_ceo_image'] ?? '')),
-];
-$showAboutCeo = $aboutCeo['name'] !== '' || $aboutCeo['title'] !== '' || $aboutCeo['bio'] !== '' || $aboutCeo['image'] !== '';
+$aboutLeadership = array_values(array_filter($aboutLeadership, static function ($person): bool {
+    return trim((string) ($person['name'] ?? '')) !== ''
+        || trim((string) ($person['title'] ?? '')) !== ''
+        || trim((string) ($person['bio'] ?? '')) !== ''
+        || trim((string) ($person['image_path'] ?? '')) !== '';
+}));
 $companyContactStmt = $pdo->query("SELECT phone FROM admins WHERE id = 1");
 $companyContact = $companyContactStmt->fetch(PDO::FETCH_ASSOC) ?: [];
 $companyPhone = trim((string) ($companyContact['phone'] ?? ''));
@@ -761,63 +757,48 @@ unset($_SESSION['contact_msg']);
                 </div>
             </div>
 
-            <?php if (count(array_filter($aboutPrinciples, static fn($text) => $text !== '')) > 0): ?>
+            <?php if ($aboutPrinciples): ?>
                 <div class="relative mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    <?php foreach ($aboutPrinciples as $label => $text): ?>
-                        <?php if ($text !== ''): ?>
-                            <article class="rounded-3xl border border-white bg-white/90 p-6 shadow-lg shadow-slate-900/5 backdrop-blur sm:p-7">
-                                <div class="mb-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
-                                    <?php if ($label === 'Vision'): ?>
-                                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" />
-                                            <circle cx="12" cy="12" r="2.5" stroke-width="1.8" />
-                                        </svg>
-                                    <?php elseif ($label === 'Mission'): ?>
-                                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 21V5m0 1c5-4 9 4 14 0v9c-5 4-9-4-14 0" />
-                                        </svg>
-                                    <?php else: ?>
-                                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z" />
-                                        </svg>
-                                    <?php endif; ?>
-                                </div>
-                                <h3 class="mb-2 text-lg font-bold text-slate-900"><?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?></h3>
-                                <p class="whitespace-pre-line text-sm leading-7 text-slate-600"><?= nl2br(htmlspecialchars($text, ENT_QUOTES, 'UTF-8')) ?></p>
-                            </article>
-                        <?php endif; ?>
+                    <?php foreach ($aboutPrinciples as $card): ?>
+                        <article class="rounded-3xl border border-white bg-white/90 p-6 shadow-lg shadow-slate-900/5 backdrop-blur sm:p-7">
+                            <h3 class="mb-3 text-lg font-bold text-slate-900"><?= htmlspecialchars((string) $card['title'], ENT_QUOTES, 'UTF-8') ?></h3>
+                            <p class="whitespace-pre-line text-sm leading-7 text-slate-600"><?= nl2br(htmlspecialchars((string) $card['content'], ENT_QUOTES, 'UTF-8')) ?></p>
+                        </article>
                     <?php endforeach; ?>
                 </div>
             <?php endif; ?>
 
-            <?php if ($showAboutCeo): ?>
-                <article class="relative mt-8 grid items-center gap-6 lg:grid-cols-12 lg:gap-10">
-                    <div class="flex min-h-64 items-center justify-center overflow-hidden rounded-[2rem] lg:col-span-5 lg:min-h-[360px]">
-                        <?php if ($aboutCeo['image'] !== ''): ?>
-                            <img src="<?= htmlspecialchars($aboutCeo['image'], ENT_QUOTES, 'UTF-8') ?>"
-                                alt="<?= htmlspecialchars($aboutCeo['name'] !== '' ? $aboutCeo['name'] : 'CEO', ENT_QUOTES, 'UTF-8') ?>"
-                                class="max-h-[420px] w-full rounded-[2rem] object-contain">
-                        <?php else: ?>
-                            <div class="flex h-64 w-full items-center justify-center rounded-[2rem] bg-white text-brand-600 lg:h-[360px]">
-                                <svg class="h-24 w-24" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" d="M20 21a8 8 0 0 0-16 0m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" />
-                                </svg>
+            <?php if ($aboutLeadership): ?>
+                <div class="relative mt-8 space-y-8">
+                    <?php foreach ($aboutLeadership as $person): ?>
+                        <article class="grid items-center gap-6 lg:grid-cols-12 lg:gap-10">
+                            <div class="flex min-h-64 items-center justify-center overflow-hidden rounded-[2rem] lg:col-span-5 lg:min-h-[360px]">
+                                <?php if (!empty($person['image_path'])): ?>
+                                    <img src="<?= htmlspecialchars((string) $person['image_path'], ENT_QUOTES, 'UTF-8') ?>"
+                                        alt="<?= htmlspecialchars((string) ($person['name'] ?: $person['title'] ?: 'Leadership profile'), ENT_QUOTES, 'UTF-8') ?>"
+                                        class="max-h-[420px] w-full rounded-[2rem] object-contain">
+                                <?php else: ?>
+                                    <div class="flex h-64 w-full items-center justify-center rounded-[2rem] bg-white text-brand-600 lg:h-[360px]">
+                                        <svg class="h-24 w-24" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" d="M20 21a8 8 0 0 0-16 0m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" />
+                                        </svg>
+                                    </div>
+                                <?php endif; ?>
                             </div>
-                        <?php endif; ?>
-                    </div>
-                    <div class="rounded-[2rem] border border-white/80 bg-white/90 p-6 shadow-xl shadow-slate-900/5 backdrop-blur sm:p-8 md:p-10 lg:col-span-7 lg:p-12">
-                        <p class="mb-3 text-[10px] font-extrabold uppercase tracking-[0.22em] text-brand-600">Leadership</p>
-                        <?php if ($aboutCeo['name'] !== ''): ?>
-                            <h3 class="font-serif text-2xl font-bold leading-tight text-slate-900 sm:text-3xl"><?= htmlspecialchars($aboutCeo['name'], ENT_QUOTES, 'UTF-8') ?></h3>
-                        <?php endif; ?>
-                        <?php if ($aboutCeo['title'] !== ''): ?>
-                            <p class="mt-2 text-sm font-semibold text-slate-500"><?= htmlspecialchars($aboutCeo['title'], ENT_QUOTES, 'UTF-8') ?></p>
-                        <?php endif; ?>
-                        <?php if ($aboutCeo['bio'] !== ''): ?>
-                            <p class="mt-5 whitespace-pre-line text-sm leading-7 text-slate-600 sm:text-base"><?= nl2br(htmlspecialchars($aboutCeo['bio'], ENT_QUOTES, 'UTF-8')) ?></p>
-                        <?php endif; ?>
-                    </div>
-                </article>
+                            <div class="rounded-[2rem] border border-white/80 bg-white/90 p-6 shadow-xl shadow-slate-900/5 backdrop-blur sm:p-8 md:p-10 lg:col-span-7 lg:p-12">
+                                <?php if (trim((string) $person['name']) !== ''): ?>
+                                    <h3 class="font-serif text-2xl font-bold leading-tight text-slate-900 sm:text-3xl"><?= htmlspecialchars((string) $person['name'], ENT_QUOTES, 'UTF-8') ?></h3>
+                                <?php endif; ?>
+                                <?php if (trim((string) $person['title']) !== ''): ?>
+                                    <p class="mt-2 text-sm font-semibold text-slate-500"><?= htmlspecialchars((string) $person['title'], ENT_QUOTES, 'UTF-8') ?></p>
+                                <?php endif; ?>
+                                <?php if (trim((string) ($person['bio'] ?? '')) !== ''): ?>
+                                    <p class="mt-5 whitespace-pre-line text-sm leading-7 text-slate-600 sm:text-base"><?= nl2br(htmlspecialchars((string) $person['bio'], ENT_QUOTES, 'UTF-8')) ?></p>
+                                <?php endif; ?>
+                            </div>
+                        </article>
+                    <?php endforeach; ?>
+                </div>
             <?php endif; ?>
         </div>
     </section>

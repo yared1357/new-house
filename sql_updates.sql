@@ -65,6 +65,60 @@ ALTER TABLE `site_settings`
   ADD COLUMN IF NOT EXISTS `about_ceo_bio` text DEFAULT NULL,
   ADD COLUMN IF NOT EXISTS `about_ceo_image` varchar(255) DEFAULT NULL;
 
+-- Flexible About cards and repeatable leadership profiles.
+CREATE TABLE IF NOT EXISTS `about_info_cards` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `title` varchar(160) NOT NULL,
+  `content` text NOT NULL,
+  `sort_order` int(10) unsigned NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `about_leadership` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `name` varchar(160) NOT NULL DEFAULT '',
+  `title` varchar(160) NOT NULL DEFAULT '',
+  `bio` text DEFAULT NULL,
+  `image_path` varchar(255) DEFAULT NULL,
+  `sort_order` int(10) unsigned NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT INTO `about_info_cards` (`title`, `content`, `sort_order`)
+SELECT legacy.`title`, legacy.`content`, legacy.`sort_order`
+FROM (
+  SELECT 'Vision' AS `title`, `about_vision` AS `content`, 0 AS `sort_order` FROM `site_settings` WHERE `id` = 1
+  UNION ALL
+  SELECT 'Mission', `about_mission`, 1 FROM `site_settings` WHERE `id` = 1
+  UNION ALL
+  SELECT 'Values', `about_values`, 2 FROM `site_settings` WHERE `id` = 1
+) AS legacy
+WHERE legacy.`content` IS NOT NULL AND TRIM(legacy.`content`) <> ''
+  AND NOT EXISTS (
+    SELECT 1 FROM `about_info_cards` existing
+    WHERE existing.`title` = legacy.`title` AND existing.`content` = legacy.`content`
+  );
+
+INSERT INTO `about_leadership` (`name`, `title`, `bio`, `image_path`, `sort_order`)
+SELECT COALESCE(`about_ceo_name`, ''), COALESCE(`about_ceo_title`, ''),
+       `about_ceo_bio`, `about_ceo_image`, 0
+FROM `site_settings`
+WHERE `id` = 1
+  AND (COALESCE(`about_ceo_name`, '') <> '' OR COALESCE(`about_ceo_title`, '') <> ''
+       OR COALESCE(`about_ceo_bio`, '') <> '' OR COALESCE(`about_ceo_image`, '') <> '')
+  AND NOT EXISTS (
+    SELECT 1 FROM `about_leadership` existing
+    WHERE existing.`name` = COALESCE(`site_settings`.`about_ceo_name`, '')
+      AND existing.`title` = COALESCE(`site_settings`.`about_ceo_title`, '')
+      AND existing.`bio` <=> `site_settings`.`about_ceo_bio`
+      AND existing.`image_path` <=> `site_settings`.`about_ceo_image`
+  );
+
+UPDATE `site_settings`
+SET `about_vision` = NULL, `about_mission` = NULL, `about_values` = NULL,
+    `about_ceo_name` = NULL, `about_ceo_title` = NULL, `about_ceo_bio` = NULL, `about_ceo_image` = NULL
+WHERE `id` = 1;
+
 ALTER TABLE `site_settings`
   MODIFY COLUMN `about_title_font` enum('outfit','arial','georgia','verdana','mono','sans','serif') NOT NULL DEFAULT 'serif',
   MODIFY COLUMN `about_content_font` enum('outfit','arial','georgia','verdana','mono','sans','serif') NOT NULL DEFAULT 'sans';
