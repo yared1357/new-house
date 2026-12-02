@@ -150,7 +150,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                     d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
             </svg>
-            Company Profile
+            My Profile
         </a>
         <a href="change_password.php"
             class="flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all <?php echo $current_page == 'change_password.php' ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white'; ?>">

@@ -369,19 +369,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['send_inquiry'])) {
                         </div>
                     </div>
 
-                    <!-- Description Area -->
-                    <div class="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm md:p-10">
-                        <div class="mb-5 flex items-center gap-3">
-                            <span class="h-10 w-1.5 rounded-full bg-brand-600"></span>
-                            <div>
-                                <p class="text-[10px] font-black uppercase tracking-[0.22em] text-brand-600">Discover the property</p>
-                                <h2 class="mt-1 font-serif text-2xl font-black text-slate-950 md:text-3xl">Property overview</h2>
+                    <?php if (trim((string) ($prop['description'] ?? '')) !== ''): ?>
+                        <!-- Description Area -->
+                        <div class="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm md:p-10">
+                            <div class="mb-5 flex items-center gap-3">
+                                <span class="h-10 w-1.5 rounded-full bg-brand-600"></span>
+                                <div>
+                                    <p class="text-[10px] font-black uppercase tracking-[0.22em] text-brand-600">Discover the property</p>
+                                    <h2 class="mt-1 font-serif text-2xl font-black text-slate-950 md:text-3xl">Property overview</h2>
+                                </div>
+                            </div>
+                            <div class="max-w-4xl text-base leading-8 text-slate-600 md:text-lg">
+                                <?= nl2br(htmlspecialchars(trim((string) $prop['description']), ENT_QUOTES, 'UTF-8')) ?>
                             </div>
                         </div>
-                        <div class="max-w-4xl text-base leading-8 text-slate-600 md:text-lg">
-                            <?= !empty($prop['description']) ? nl2br(htmlspecialchars($prop['description'])) : 'This property represents the pinnacle of international design standards, offering seamless transitions between indoor and outdoor spaces, curated finishes, and an ambiance of unparalleled refinement.' ?>
-                        </div>
-                    </div>
+                    <?php endif; ?>
 
                 </div>
 
