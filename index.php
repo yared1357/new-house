@@ -309,6 +309,25 @@ unset($_SESSION['contact_msg']);
             -webkit-box-orient: vertical;
             -webkit-line-clamp: 8;
         }
+
+        .about-cards-track {
+            scrollbar-width: thin;
+            scrollbar-color: #94a3b8 #e2e8f0;
+        }
+
+        .about-cards-track::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .about-cards-track::-webkit-scrollbar-track {
+            border-radius: 9999px;
+            background: #e2e8f0;
+        }
+
+        .about-cards-track::-webkit-scrollbar-thumb {
+            border-radius: 9999px;
+            background: #94a3b8;
+        }
     </style>
 </head>
 
@@ -778,15 +797,28 @@ unset($_SESSION['contact_msg']);
                     ['surface' => 'from-violet-50 via-white to-fuchsia-50/70', 'border' => 'border-violet-100', 'accent' => 'bg-violet-500', 'icon' => 'bg-violet-100 text-violet-700', 'title' => 'text-violet-950', 'copy' => 'text-slate-600'],
                     ['surface' => 'from-amber-50 via-white to-orange-50/80', 'border' => 'border-amber-100', 'accent' => 'bg-amber-500', 'icon' => 'bg-amber-100 text-amber-700', 'title' => 'text-amber-950', 'copy' => 'text-slate-600'],
                 ]; ?>
-                <div class="relative mt-8 grid items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                <div class="relative mt-8">
+                    <div class="mb-3 flex items-center justify-between gap-3">
+                        <p class="text-xs font-semibold text-slate-500">Explore more</p>
+                        <div class="flex gap-2">
+                            <button type="button" data-about-cards-prev aria-label="Previous About cards" class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-sky-100">
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m15 19-7-7 7-7" /></svg>
+                            </button>
+                            <button type="button" data-about-cards-next aria-label="Next About cards" class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-sky-100">
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 5 7 7-7 7" /></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="aboutCardsTrack" class="about-cards-track flex snap-x snap-mandatory items-stretch gap-5 overflow-x-auto overscroll-x-contain pb-3">
                     <?php foreach ($aboutPrinciples as $cardIndex => $card): ?>
                         <?php $theme = $aboutCardThemes[$cardIndex % count($aboutCardThemes)]; ?>
-                        <article class="group relative isolate flex min-h-56 flex-col overflow-hidden rounded-[1.75rem] border <?= $theme['border'] ?> bg-gradient-to-br <?= $theme['surface'] ?> p-6 shadow-lg shadow-slate-900/[0.06] transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/10 sm:p-7">
+                        <article class="group relative isolate flex min-h-56 w-[88%] shrink-0 snap-start flex-col overflow-hidden rounded-[1.75rem] border <?= $theme['border'] ?> bg-gradient-to-br <?= $theme['surface'] ?> p-6 shadow-lg shadow-slate-900/[0.06] transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/10 sm:w-[calc(50%-0.625rem)] sm:p-7 lg:w-[calc(25%-0.9375rem)]">
                             <div class="absolute -right-10 -top-12 -z-10 h-36 w-36 rounded-full <?= $theme['icon'] ?> opacity-40 blur-2xl transition duration-300 group-hover:scale-125"></div>
                             <h3 class="mb-3 break-words text-xl font-bold leading-snug <?= $theme['title'] ?>"><?= htmlspecialchars((string) $card['title'], ENT_QUOTES, 'UTF-8') ?></h3>
                             <p class="whitespace-pre-line text-sm leading-7 <?= $theme['copy'] ?>"><?= nl2br(htmlspecialchars((string) $card['content'], ENT_QUOTES, 'UTF-8')) ?></p>
                         </article>
                     <?php endforeach; ?>
+                    </div>
                 </div>
             <?php endif; ?>
 
@@ -1153,6 +1185,33 @@ unset($_SESSION['contact_msg']);
             });
             window.addEventListener('resize', updateAboutReadMore);
             updateAboutReadMore();
+        }
+
+        const aboutCardsTrack = document.getElementById('aboutCardsTrack');
+        if (aboutCardsTrack) {
+            const cardsNav = aboutCardsTrack.previousElementSibling;
+            const previousCardsButton = cardsNav?.querySelector('[data-about-cards-prev]');
+            const nextCardsButton = cardsNav?.querySelector('[data-about-cards-next]');
+            const updateAboutCardsNav = () => {
+                if (!previousCardsButton || !nextCardsButton || !cardsNav) return;
+                const hasOverflow = aboutCardsTrack.scrollWidth > aboutCardsTrack.clientWidth + 1;
+                cardsNav.classList.toggle('hidden', !hasOverflow);
+                previousCardsButton.disabled = aboutCardsTrack.scrollLeft <= 1;
+                nextCardsButton.disabled = aboutCardsTrack.scrollLeft + aboutCardsTrack.clientWidth >= aboutCardsTrack.scrollWidth - 1;
+                previousCardsButton.classList.toggle('opacity-40', previousCardsButton.disabled);
+                nextCardsButton.classList.toggle('opacity-40', nextCardsButton.disabled);
+            };
+            const scrollAboutCards = (direction) => {
+                const card = aboutCardsTrack.querySelector('article');
+                if (!card) return;
+                const gap = Number.parseFloat(getComputedStyle(aboutCardsTrack).columnGap) || 0;
+                aboutCardsTrack.scrollBy({ left: direction * (card.getBoundingClientRect().width + gap), behavior: 'smooth' });
+            };
+            previousCardsButton?.addEventListener('click', () => scrollAboutCards(-1));
+            nextCardsButton?.addEventListener('click', () => scrollAboutCards(1));
+            aboutCardsTrack.addEventListener('scroll', updateAboutCardsNav, { passive: true });
+            window.addEventListener('resize', updateAboutCardsNav);
+            updateAboutCardsNav();
         }
 
         // Sticky Header Shadow on Scroll
