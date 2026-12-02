@@ -351,7 +351,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <title>About Section | Admin</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>body { font-family: 'Outfit', sans-serif; }</style>
+    <style>
+        body { font-family: 'Outfit', sans-serif; }
+        .about-entry .entry-close-label { display: none; }
+        .about-entry[open] .entry-open-label { display: none; }
+        .about-entry[open] .entry-close-label { display: inline; }
+    </style>
 </head>
 <body class="flex min-h-screen bg-slate-50">
     <?php include 'includes/sidebar.php'; ?>
@@ -470,12 +475,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <div id="about-cards-list" class="space-y-4">
                             <?php foreach ($aboutCards ?: [['title' => '', 'content' => '']] as $rowIndex => $card): ?>
                                 <?php $cardTitle = trim((string) ($card['title'] ?? '')); ?>
-                                <details class="about-card-row group rounded-xl border border-slate-200 bg-white">
+                                <details class="about-entry about-card-row group rounded-xl border border-slate-200 bg-white">
                                     <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 font-semibold text-slate-800 marker:hidden">
                                         <span class="row-title min-w-0 break-words"><?= htmlspecialchars($cardTitle !== '' ? $cardTitle : 'New information card', ENT_QUOTES, 'UTF-8') ?></span>
                                         <span class="inline-flex shrink-0 items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600 transition group-open:border-blue-200 group-open:bg-blue-50 group-open:text-blue-700">
-                                            <span class="group-open:hidden">Edit</span><span class="hidden group-open:inline">Close</span>
-                                            <svg class="h-4 w-4 transition-transform group-open:rotate-45" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14M5 12h14" /></svg>
+                                            <span class="entry-open-label">Open</span><span class="entry-close-label">Close</span>
                                         </span>
                                     </summary>
                                     <div class="space-y-4 border-t border-slate-100 p-4">
@@ -515,12 +519,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <div id="leadership-list" class="space-y-4">
                             <?php foreach ($aboutLeadership ?: [['name' => '', 'title' => '', 'bio' => '', 'image_path' => '']] as $rowIndex => $person): ?>
                                 <?php $personName = trim((string) ($person['name'] ?? '')); ?>
-                                <details class="leadership-row group rounded-xl border border-slate-200 bg-white">
+                                <details class="about-entry leadership-row group rounded-xl border border-slate-200 bg-white">
                                     <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 font-semibold text-slate-800 marker:hidden">
                                         <span class="row-title min-w-0 break-words"><?= htmlspecialchars($personName !== '' ? $personName : 'New leadership profile', ENT_QUOTES, 'UTF-8') ?></span>
                                         <span class="inline-flex shrink-0 items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600 transition group-open:border-blue-200 group-open:bg-blue-50 group-open:text-blue-700">
-                                            <span class="group-open:hidden">Edit</span><span class="hidden group-open:inline">Close</span>
-                                            <svg class="h-4 w-4 transition-transform group-open:rotate-45" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14M5 12h14" /></svg>
+                                            <span class="entry-open-label">Open</span><span class="entry-close-label">Close</span>
                                         </span>
                                     </summary>
                                     <div class="space-y-4 border-t border-slate-100 p-4">
@@ -570,12 +573,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </main>
 </body>
 <template id="about-card-template">
-    <details class="about-card-row group rounded-xl border border-slate-200 bg-white">
+    <details class="about-entry about-card-row group rounded-xl border border-slate-200 bg-white">
         <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 font-semibold text-slate-800 marker:hidden">
             <span class="row-title min-w-0 break-words">New information card</span>
             <span class="inline-flex shrink-0 items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600 transition group-open:border-blue-200 group-open:bg-blue-50 group-open:text-blue-700">
-                <span class="group-open:hidden">Edit</span><span class="hidden group-open:inline">Close</span>
-                <svg class="h-4 w-4 transition-transform group-open:rotate-45" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14M5 12h14" /></svg>
+                <span class="entry-open-label">Open</span><span class="entry-close-label">Close</span>
             </span>
         </summary>
         <div class="space-y-4 border-t border-slate-100 p-4">
@@ -586,12 +588,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </details>
 </template>
 <template id="leadership-template">
-    <details class="leadership-row group rounded-xl border border-slate-200 bg-white">
+    <details class="about-entry leadership-row group rounded-xl border border-slate-200 bg-white">
         <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 font-semibold text-slate-800 marker:hidden">
             <span class="row-title min-w-0 break-words">New leadership profile</span>
             <span class="inline-flex shrink-0 items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600 transition group-open:border-blue-200 group-open:bg-blue-50 group-open:text-blue-700">
-                <span class="group-open:hidden">Edit</span><span class="hidden group-open:inline">Close</span>
-                <svg class="h-4 w-4 transition-transform group-open:rotate-45" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14M5 12h14" /></svg>
+                <span class="entry-open-label">Open</span><span class="entry-close-label">Close</span>
             </span>
         </summary>
         <div class="space-y-4 border-t border-slate-100 p-4">
