@@ -12,8 +12,8 @@ if (empty($_SESSION['branding_csrf_token'])) {
 $defaults = [
     'site_name' => 'LuxeEstate',
     'logo_path' => null,
-    'header_background' => '#ffffff',
-    'header_text' => '#111827',
+    'header_background' => '#1d269a',
+    'header_text' => '#ffffff',
     'footer_background' => '#111827',
     'footer_text' => '#d1d5db',
 ];
@@ -26,6 +26,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!is_string($csrfToken) || !hash_equals($_SESSION['branding_csrf_token'], $csrfToken)) {
         http_response_code(400);
         $error = 'The request could not be verified. Reload the page and try again.';
+    } elseif (isset($_POST['reset_branding_colors'])) {
+        try {
+            $resetStatement = $pdo->prepare(
+                'INSERT INTO site_settings (id, header_background, header_text, footer_background, footer_text)
+                 VALUES (1, ?, ?, ?, ?)
+                 ON DUPLICATE KEY UPDATE
+                    header_background = VALUES(header_background),
+                    header_text = VALUES(header_text),
+                    footer_background = VALUES(footer_background),
+                    footer_text = VALUES(footer_text)'
+            );
+            $resetStatement->execute([
+                $defaults['header_background'],
+                $defaults['header_text'],
+                $defaults['footer_background'],
+                $defaults['footer_text'],
+            ]);
+            header('Location: website_branding.php?msg=colors_reset');
+            exit();
+        } catch (PDOException $e) {
+            error_log('Website branding color reset failed: ' . $e->getMessage());
+            $error = 'The header and footer colors could not be reset. Please try again.';
+        }
     } else {
         $siteNameInput = $_POST['site_name'] ?? '';
         $siteName = is_string($siteNameInput) ? trim($siteNameInput) : '';
@@ -149,6 +172,8 @@ if ($error !== '') {
         <div class="mx-auto w-full max-w-6xl space-y-6 p-4 md:p-8">
             <?php if (isset($_GET['msg']) && $_GET['msg'] === 'saved'): ?>
                 <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800" role="status">Website branding saved successfully.</div>
+            <?php elseif (isset($_GET['msg']) && $_GET['msg'] === 'colors_reset'): ?>
+                <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800" role="status">Header and footer colors were reset to defaults.</div>
             <?php endif; ?>
             <?php if ($error !== ''): ?>
                 <div class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700" role="alert"><?= htmlspecialchars($error) ?></div>
@@ -180,18 +205,61 @@ if ($error !== '') {
                     ] as $field => $label): ?>
                         <label class="block text-sm font-semibold text-slate-700"><?= htmlspecialchars($label) ?>
                             <span class="mt-1 flex items-center gap-3 rounded-xl border border-slate-300 px-3 py-2">
-                                <input name="<?= htmlspecialchars($field) ?>" type="color" value="<?= htmlspecialchars($settings[$field]) ?>" required class="h-10 w-14 cursor-pointer rounded border-0 bg-transparent p-0">
-                                <span class="font-mono text-sm font-normal text-slate-500"><?= htmlspecialchars($settings[$field]) ?></span>
+                                <input name="<?= htmlspecialchars($field) ?>" type="color" value="<?= htmlspecialchars($settings[$field]) ?>" data-branding-color required class="h-10 w-14 cursor-pointer rounded border-0 bg-transparent p-0">
+                                <span data-color-value="<?= htmlspecialchars($field) ?>" class="font-mono text-sm font-normal text-slate-500"><?= htmlspecialchars($settings[$field]) ?></span>
                             </span>
                         </label>
                     <?php endforeach; ?>
                 </div>
-                <div class="flex justify-end border-t border-slate-100 pt-5">
+                <div class="flex flex-wrap justify-between gap-3 border-t border-slate-100 pt-5">
+                    <button type="button" id="reset-branding-colors" class="rounded-xl border border-slate-300 px-5 py-3 font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-200">
+                        Reset colors to defaults
+                    </button>
                     <button type="submit" class="rounded-xl bg-blue-600 px-6 py-3 font-bold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200">Save Branding</button>
                 </div>
             </form>
         </div>
         <?php include 'includes/footer.php'; ?>
     </main>
+    <form id="reset-colors-form" method="post" class="hidden">
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['branding_csrf_token']) ?>">
+        <input type="hidden" name="reset_branding_colors" value="1">
+    </form>
+    <dialog id="reset-colors-dialog" aria-labelledby="reset-colors-title" class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border-0 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-950/50">
+        <div class="p-5 text-center sm:p-7">
+            <div class="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-amber-50 text-amber-600">
+                <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h5M5.6 15a7 7 0 1 0 .4-7.5L4 9m8-1v4l3 2" />
+                </svg>
+            </div>
+            <h2 id="reset-colors-title" class="text-lg font-bold">Reset header and footer colors?</h2>
+            <p class="mt-2 text-sm leading-6 text-slate-600">This resets only the four header and footer color fields to their defaults. Your website name and logo will not change.</p>
+            <div class="mt-7 flex gap-3">
+                <button type="button" id="cancel-color-reset" class="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-100">Cancel</button>
+                <button type="button" id="confirm-color-reset" class="min-w-0 flex-1 rounded-xl bg-blue-600 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200">Reset colors</button>
+            </div>
+        </div>
+    </dialog>
+    <script>
+        (() => {
+            const resetButton = document.getElementById('reset-branding-colors');
+            const dialog = document.getElementById('reset-colors-dialog');
+            const cancelButton = document.getElementById('cancel-color-reset');
+            const confirmButton = document.getElementById('confirm-color-reset');
+            const resetForm = document.getElementById('reset-colors-form');
+
+            resetButton.addEventListener('click', () => dialog.showModal());
+            cancelButton.addEventListener('click', () => dialog.close());
+            dialog.addEventListener('click', (event) => {
+                if (event.target === dialog) dialog.close();
+            });
+            confirmButton.addEventListener('click', () => resetForm.requestSubmit());
+            document.querySelectorAll('[data-branding-color]').forEach((input) => {
+                input.addEventListener('input', () => {
+                    document.querySelector(`[data-color-value="${input.name}"]`).textContent = input.value;
+                });
+            });
+        })();
+    </script>
 </body>
 </html>

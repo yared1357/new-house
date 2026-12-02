@@ -4,8 +4,8 @@ function get_site_branding(PDO $pdo): array
     $defaults = [
         'site_name' => 'LuxeEstate',
         'logo_path' => null,
-        'header_background' => '#ffffff',
-        'header_text' => '#111827',
+        'header_background' => '#1d269a',
+        'header_text' => '#ffffff',
         'footer_background' => '#111827',
         'footer_text' => '#d1d5db',
         'office_addresses' => [],
