@@ -76,15 +76,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <body class="bg-gray-50 flex h-screen overflow-hidden">
     <?php include 'includes/sidebar.php'; ?>
 
-    <div class="flex-1 flex flex-col min-w-0 md:ml-64 transition-all duration-300">
+    <div class="flex flex-1 flex-col min-w-0 pt-16 transition-all duration-300 md:ml-64 md:pt-0">
         <!-- Fixed Header -->
-        <header class="bg-white/80 backdrop-blur border-b border-gray-100 p-4 md:p-6 sticky top-0 z-20">
-            <div class="flex items-center justify-center max-w-5xl mx-auto">
-                <div class="text-center">
-                    <h1 class="text-2xl font-bold text-gray-900">Security Settings</h1>
-                    <p class="text-xs text-gray-500">Manage your administrative credentials</p>
+        <header class="bg-white/80 backdrop-blur border-b border-gray-100 p-4 md:px-8 h-20 sticky top-16 md:top-0 z-30 flex items-center">
+            <div>
+                <h1 class="text-xl font-bold text-gray-900">Security Settings</h1>
                 </div>
-            </div>
         </header>
 
         <!-- Scrollable Content -->

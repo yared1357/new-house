@@ -9,7 +9,7 @@ $aboutSettings = $pdo->query(
     'SELECT about_title, about_content, about_image, about_title_color, about_content_color, about_alignment, about_title_font, about_content_font, about_title_size, about_content_size, about_title_bold, about_title_italic, about_content_bold, about_content_italic FROM site_settings WHERE id = 1'
 )->fetch(PDO::FETCH_ASSOC) ?: [];
 $aboutPrinciples = $pdo->query('SELECT title, content FROM about_info_cards ORDER BY sort_order, id')->fetchAll(PDO::FETCH_ASSOC);
-$aboutLeadership = $pdo->query('SELECT name, title, bio, image_path FROM about_leadership ORDER BY sort_order, id')->fetchAll(PDO::FETCH_ASSOC);
+$aboutLeadership = $pdo->query('SELECT name, title, bio, image_path, image_side FROM about_leadership ORDER BY sort_order, id')->fetchAll(PDO::FETCH_ASSOC);
 $aboutTitle = trim((string) ($aboutSettings['about_title'] ?? '')) ?: 'A Better Way to Find Your Next Home';
 $aboutContent = trim((string) ($aboutSettings['about_content'] ?? '')) ?: 'At ' . $siteBranding['site_name'] . ', we help people find a home that fits their needs. Contact our team to learn more about our properties and services.';
 $aboutImage = (string) ($aboutSettings['about_image'] ?? 'assets/images/house.jpg');
@@ -817,8 +817,9 @@ unset($_SESSION['contact_msg']);
             <?php if ($aboutLeadership): ?>
                 <div class="relative mt-8 space-y-8">
                     <?php foreach ($aboutLeadership as $person): ?>
+                        <?php $imageOnRight = ($person['image_side'] ?? 'left') === 'right'; ?>
                         <article class="grid items-center gap-6 lg:grid-cols-12 lg:gap-10">
-                            <div class="flex min-h-64 items-center justify-center overflow-hidden rounded-[2rem] lg:col-span-5 lg:min-h-[360px]">
+                            <div class="order-1 flex min-h-64 items-center justify-center overflow-hidden rounded-[2rem] lg:col-span-5 lg:min-h-[360px] <?= $imageOnRight ? 'lg:order-2' : 'lg:order-1' ?>">
                                 <?php if (!empty($person['image_path'])): ?>
                                     <img src="<?= htmlspecialchars((string) $person['image_path'], ENT_QUOTES, 'UTF-8') ?>"
                                         alt="<?= htmlspecialchars((string) ($person['name'] ?: $person['title'] ?: 'Leadership profile'), ENT_QUOTES, 'UTF-8') ?>"
@@ -831,7 +832,7 @@ unset($_SESSION['contact_msg']);
                                     </div>
                                 <?php endif; ?>
                             </div>
-                            <div class="rounded-[2rem] border border-white/80 bg-white/90 p-6 shadow-xl shadow-slate-900/5 backdrop-blur sm:p-8 md:p-10 lg:col-span-7 lg:p-12">
+                            <div class="order-2 rounded-[2rem] border border-white/80 bg-white/90 p-6 shadow-xl shadow-slate-900/5 backdrop-blur sm:p-8 md:p-10 lg:col-span-7 lg:p-12 <?= $imageOnRight ? 'lg:order-1' : 'lg:order-2' ?>">
                                 <?php if (trim((string) $person['name']) !== ''): ?>
                                     <h3 class="font-serif text-2xl font-bold leading-tight text-slate-900 sm:text-3xl"><?= htmlspecialchars((string) $person['name'], ENT_QUOTES, 'UTF-8') ?></h3>
                                 <?php endif; ?>

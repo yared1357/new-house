@@ -32,12 +32,13 @@ const insertRefreshButton = () => {
     const headerActions = document.querySelector('[data-pwa-header-actions]');
     if (document.getElementById(refreshButton.id)) return;
 
-    if (headerActions) {
+    const isAdminPage = window.location.pathname.startsWith('/house/admin/');
+    if (headerActions && !isAdminPage) {
         headerActions.prepend(refreshButton);
         return;
     }
 
-    if (window.location.pathname.startsWith('/house/admin/')) {
+    if (isAdminPage) {
         const mobileMenuToggle = document.getElementById('sidebarToggle');
         if (mobileMenuToggle) {
             refreshButton.className = 'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white transition hover:bg-slate-800 focus:outline-none focus:ring-4 focus:ring-slate-600 disabled:cursor-wait';
@@ -49,19 +50,33 @@ const insertRefreshButton = () => {
 
         const adminHeader = document.querySelector('header');
         if (!adminHeader) return;
+        adminHeader.classList.add('flex', 'items-center', 'justify-between', 'gap-3');
 
         const desktopRefreshButton = refreshButton.cloneNode(true);
         desktopRefreshButton.id = 'pwa-refresh-desktop-button';
-        desktopRefreshButton.className = 'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:bg-slate-50 hover:text-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-100 disabled:cursor-wait';
+        desktopRefreshButton.className = 'hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:bg-slate-50 hover:text-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-100 disabled:cursor-wait md:inline-flex';
         desktopRefreshButton.addEventListener('click', () => refreshPage(desktopRefreshButton));
+        const desktopViewport = window.matchMedia('(min-width: 768px)');
+        const updateDesktopRefreshVisibility = () => {
+            desktopRefreshButton.style.display = desktopViewport.matches ? 'inline-flex' : 'none';
+        };
+        updateDesktopRefreshVisibility();
+        desktopViewport.addEventListener('change', updateDesktopRefreshVisibility);
+
+        const titleActions = adminHeader.querySelector('[data-admin-title-actions]');
+        if (titleActions) {
+            titleActions.prepend(desktopRefreshButton);
+            return;
+        }
 
         const actionContainer = [...adminHeader.children].slice(1).reverse().find((child) =>
             child.matches('button, a') || child.querySelector(':scope > button, :scope > a')
         );
         if (actionContainer instanceof HTMLElement && actionContainer.parentElement === adminHeader) {
+            actionContainer.classList.add('ml-auto');
             if (actionContainer.matches('button, a')) {
                 const wrapper = document.createElement('div');
-                wrapper.className = 'flex items-center gap-2';
+                wrapper.className = 'ml-auto flex items-center gap-2';
                 actionContainer.replaceWith(wrapper);
                 wrapper.append(desktopRefreshButton, actionContainer);
             } else {
@@ -69,6 +84,8 @@ const insertRefreshButton = () => {
                 actionContainer.prepend(desktopRefreshButton);
             }
         } else {
+            adminHeader.classList.add('relative');
+            desktopRefreshButton.classList.add('md:absolute', 'md:right-8');
             adminHeader.appendChild(desktopRefreshButton);
         }
     }

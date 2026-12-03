@@ -80,6 +80,7 @@ CREATE TABLE IF NOT EXISTS `about_leadership` (
   `title` varchar(160) NOT NULL DEFAULT '',
   `bio` text DEFAULT NULL,
   `image_path` varchar(255) DEFAULT NULL,
+  `image_side` varchar(5) NOT NULL DEFAULT 'left',
   `sort_order` int(10) unsigned NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

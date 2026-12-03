@@ -88,7 +88,7 @@ if (!$aboutImages) {
     $aboutImages = [$settings['about_image'] ?: $defaults['about_image']];
 }
 $aboutCards = $pdo->query('SELECT id, title, content FROM about_info_cards ORDER BY sort_order, id')->fetchAll(PDO::FETCH_ASSOC);
-$aboutLeadership = $pdo->query('SELECT id, name, title, bio, image_path FROM about_leadership ORDER BY sort_order, id')->fetchAll(PDO::FETCH_ASSOC);
+$aboutLeadership = $pdo->query('SELECT id, name, title, bio, image_path, image_side FROM about_leadership ORDER BY sort_order, id')->fetchAll(PDO::FETCH_ASSOC);
 if (!is_string($settings['about_content']) || trim($settings['about_content']) === '') {
     $settings['about_content'] = $defaults['about_content'];
 }
@@ -193,6 +193,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'title' => is_string($person['title'] ?? null) ? $person['title'] : '',
                     'bio' => is_string($person['bio'] ?? null) ? $person['bio'] : '',
                     'image_path' => is_string($person['image'] ?? null) ? $person['image'] : '',
+                    'image_side' => is_string($person['image_side'] ?? null) ? $person['image_side'] : 'left',
                     'remove_image' => ($person['remove_image'] ?? '') === '1',
                 ];
             }
@@ -239,6 +240,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $role = is_string($person['title'] ?? null) ? trim($person['title']) : '';
             $bio = is_string($person['bio'] ?? null) ? trim($person['bio']) : '';
             $image = is_string($person['image'] ?? null) ? trim($person['image']) : '';
+            $imageSide = is_string($person['image_side'] ?? null) ? $person['image_side'] : 'left';
+            if (!in_array($imageSide, ['left', 'right'], true)) {
+                $error = 'Choose whether each leadership photo appears on the left or right.';
+                break;
+            }
             foreach ([[$name, 160], [$role, 160], [$bio, 3000]] as [$value, $maximum]) {
                 $characters = preg_match_all('/./us', $value, $matches);
                 if ($characters === false || $characters > $maximum) {
@@ -265,7 +271,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 break;
             }
             if ($name !== '' || $role !== '' || $bio !== '' || $image !== '') {
-                $leadership[] = ['name' => $name, 'title' => $role, 'bio' => $bio, 'image_path' => $image];
+                $leadership[] = ['name' => $name, 'title' => $role, 'bio' => $bio, 'image_path' => $image, 'image_side' => $imageSide];
             }
         }
 
@@ -341,9 +347,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $cardStatement->execute([$card['title'], $card['content'], $position]);
                 }
                 $pdo->exec('DELETE FROM about_leadership');
-                $leaderStatement = $pdo->prepare('INSERT INTO about_leadership (name, title, bio, image_path, sort_order) VALUES (?, ?, ?, ?, ?)');
+                $leaderStatement = $pdo->prepare('INSERT INTO about_leadership (name, title, bio, image_path, image_side, sort_order) VALUES (?, ?, ?, ?, ?, ?)');
                 foreach ($leadership as $position => $person) {
-                    $leaderStatement->execute([$person['name'], $person['title'], $person['bio'], $person['image_path'] ?: null, $position]);
+                    $leaderStatement->execute([$person['name'], $person['title'], $person['bio'], $person['image_path'] ?: null, $person['image_side'], $position]);
                 }
                 $pdo->exec('DELETE FROM about_images');
                 $aboutImageStatement = $pdo->prepare('INSERT INTO about_images (image_path, sort_order) VALUES (?, ?)');
@@ -443,10 +449,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body class="flex min-h-screen bg-slate-50">
     <?php include 'includes/sidebar.php'; ?>
-    <main class="flex min-h-screen min-w-0 flex-1 flex-col pt-20 md:ml-64 md:pt-0">
-        <header class="border-b border-slate-100 bg-white px-5 py-5 md:px-8">
-            <h1 class="text-2xl font-bold text-slate-900">About Section</h1>
-            </header>
+    <main class="flex min-h-screen min-w-0 flex-1 flex-col pt-16 md:ml-64 md:pt-0">
+        <header class="sticky top-16 z-30 flex h-20 shrink-0 items-center justify-between border-b border-gray-100 bg-white/80 p-4 backdrop-blur md:top-0 md:px-8">
+            <h1 class="text-xl font-bold text-gray-900">About Section</h1>
+        </header>
         <div class="mx-auto w-full max-w-4xl space-y-6 p-4 md:p-8">
             <?php if (isset($_GET['msg']) && $_GET['msg'] === 'saved'): ?>
                 <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800" role="status">About section saved successfully.</div>
@@ -627,6 +633,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                     </summary>
                                     <div class="space-y-4 border-t border-slate-100 p-4">
                                     <input type="hidden" name="about_leadership[<?= $rowIndex ?>][image]" value="<?= htmlspecialchars((string) ($person['image_path'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
+                                    <label class="block text-sm font-semibold text-slate-700">Photo position
+                                        <select name="about_leadership[<?= $rowIndex ?>][image_side]" class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal">
+                                            <option value="left" <?= ($person['image_side'] ?? 'left') === 'left' ? 'selected' : '' ?>>Left of profile text</option>
+                                            <option value="right" <?= ($person['image_side'] ?? 'left') === 'right' ? 'selected' : '' ?>>Right of profile text</option>
+                                        </select>
+                                    </label>
                                     <?php if (!empty($person['image_path'])): ?>
                                         <img src="../<?= htmlspecialchars($person['image_path'], ENT_QUOTES, 'UTF-8') ?>" alt="Current leadership profile photo" class="mb-3 h-24 w-24 rounded-2xl border border-slate-200 object-cover">
                                         <label class="mb-3 flex items-center gap-2 text-sm text-slate-600">
@@ -696,6 +708,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </summary>
         <div class="space-y-4 border-t border-slate-100 p-4">
             <input type="hidden" name="about_leadership[__INDEX__][image]" value="">
+            <label class="block text-sm font-semibold text-slate-700">Photo position
+                <select name="about_leadership[__INDEX__][image_side]" class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal">
+                    <option value="left" selected>Left of profile text</option>
+                    <option value="right">Right of profile text</option>
+                </select>
+            </label>
             <div class="grid gap-4 sm:grid-cols-2">
                 <label class="block text-sm font-semibold text-slate-700">Name<input name="about_leadership[__INDEX__][name]" maxlength="160" class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal"></label>
                 <label class="block text-sm font-semibold text-slate-700">Your title or role <span class="font-normal text-slate-400">(optional)</span><input name="about_leadership[__INDEX__][title]" maxlength="160" placeholder="e.g. CEO, Co-founder, or any title" class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal"></label>

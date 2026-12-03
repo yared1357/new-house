@@ -61,17 +61,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <?php include 'includes/sidebar.php'; ?>
 
-    <div class="flex-1 flex flex-col min-w-0 md:ml-64 transition-all duration-300">
+    <div class="flex flex-1 flex-col min-w-0 pt-16 transition-all duration-300 md:ml-64 md:pt-0">
         <!-- Header -->
-        <header class="sticky top-0 z-20 border-b border-slate-200/70 bg-white/90 p-4 backdrop-blur-xl md:p-6">
-            <div class="mx-auto w-full max-w-7xl">
-                <p class="text-xs font-bold uppercase tracking-[0.2em] text-blue-600">Account settings</p>
-                <h1 class="mt-1 text-xl font-bold text-slate-900 md:text-2xl">My Profile</h1>
-                <p class="mt-1 text-sm text-slate-500">Manage your personal administrator details.</p>
-            </div>
+        <header class="sticky top-16 z-30 flex h-20 shrink-0 items-center border-b border-gray-100 bg-white/80 p-4 backdrop-blur md:top-0 md:px-8">
+            <div>
+                <h1 class="text-xl font-bold text-gray-900">My Profile</h1>
+                 </div>
         </header>
 
-        <main class="custom-scrollbar flex flex-1 flex-col overflow-y-auto p-4 pt-20 md:p-8 md:pt-8">
+        <main class="custom-scrollbar flex flex-1 flex-col overflow-y-auto p-4 md:p-8">
             <div class="mx-auto w-full max-w-5xl space-y-6 pb-20">
 
                 <?php if ($error): ?>
