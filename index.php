@@ -204,6 +204,20 @@ unset($_SESSION['contact_msg']);
             animation-delay: 1.2s;
         }
 
+        .floating-contact-button {
+            background-color: var(--site-header-background);
+            color: var(--site-header-text);
+        }
+
+        .floating-contact-button:hover {
+            filter: brightness(1.12);
+        }
+
+        .floating-contact-button:focus-visible {
+            outline: 3px solid var(--site-header-text);
+            outline-offset: 4px;
+        }
+
         .hero-gradient {
             background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.2) 50%, rgba(0, 0, 0, 0.4) 100%);
         }
@@ -784,15 +798,9 @@ unset($_SESSION['contact_msg']);
             </div>
 
             <?php if ($aboutPrinciples): ?>
-                <?php $aboutCardThemes = [
-                    ['surface' => 'from-sky-100 via-cyan-50 to-blue-100', 'border' => 'border-sky-200', 'title' => 'text-sky-950', 'copy' => 'text-slate-700'],
-                    ['surface' => 'from-emerald-100 via-teal-50 to-green-100', 'border' => 'border-emerald-200', 'title' => 'text-emerald-950', 'copy' => 'text-slate-700'],
-                    ['surface' => 'from-violet-100 via-purple-50 to-fuchsia-100', 'border' => 'border-violet-200', 'title' => 'text-violet-950', 'copy' => 'text-slate-700'],
-                    ['surface' => 'from-amber-100 via-orange-50 to-yellow-100', 'border' => 'border-amber-200', 'title' => 'text-amber-950', 'copy' => 'text-slate-700'],
-                ]; ?>
                 <div class="relative mt-8">
                     <div class="mb-3 flex items-center justify-between gap-3">
-                        <p class="text-xs font-semibold text-slate-500">Explore more</p>
+                        <p class="text-xs font-semibold text-black">Explore more</p>
                         <div class="flex gap-2">
                             <button type="button" data-about-cards-prev aria-label="Previous About cards" class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-sky-100">
                                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m15 19-7-7 7-7" /></svg>
@@ -803,11 +811,11 @@ unset($_SESSION['contact_msg']);
                         </div>
                     </div>
                     <div id="aboutCardsTrack" class="about-cards-track flex snap-x snap-mandatory items-stretch gap-5 overflow-x-auto overscroll-x-contain pb-3">
-                    <?php foreach ($aboutPrinciples as $cardIndex => $card): ?>
-                        <?php $theme = $aboutCardThemes[$cardIndex % count($aboutCardThemes)]; ?>
-                        <article class="group relative flex min-h-56 w-[88%] shrink-0 snap-start flex-col overflow-hidden rounded-[1.75rem] border <?= $theme['border'] ?> bg-gradient-to-br <?= $theme['surface'] ?> p-6 shadow-lg shadow-slate-900/10 transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/15 sm:w-[calc(50%-0.625rem)] sm:p-7 lg:w-[calc(25%-0.9375rem)]">
-                            <h3 class="mb-3 break-words text-xl font-bold leading-snug <?= $theme['title'] ?>"><?= htmlspecialchars((string) $card['title'], ENT_QUOTES, 'UTF-8') ?></h3>
-                            <p class="whitespace-pre-line text-sm leading-7 <?= $theme['copy'] ?>"><?= nl2br(htmlspecialchars((string) $card['content'], ENT_QUOTES, 'UTF-8')) ?></p>
+                    <?php foreach ($aboutPrinciples as $card): ?>
+                        <article style="background-color:var(--site-header-background);border-color:color-mix(in srgb,var(--site-header-text) 20%,transparent)"
+                            class="group relative flex min-h-56 w-[88%] shrink-0 snap-start flex-col overflow-hidden rounded-[1.75rem] border p-6 shadow-lg shadow-slate-900/10 transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/15 sm:w-[calc(50%-0.625rem)] sm:p-7 lg:w-[calc(25%-0.9375rem)]">
+                            <h3 style="color:var(--site-header-text)" class="mb-3 break-words text-xl font-bold leading-snug"><?= htmlspecialchars((string) $card['title'], ENT_QUOTES, 'UTF-8') ?></h3>
+                            <p style="color:var(--site-header-text)" class="whitespace-pre-line text-sm leading-7"><?= nl2br(htmlspecialchars((string) $card['content'], ENT_QUOTES, 'UTF-8')) ?></p>
                         </article>
                     <?php endforeach; ?>
                     </div>
@@ -894,7 +902,7 @@ unset($_SESSION['contact_msg']);
     <!-- Floating contact action -->
     <div id="contact" class="fixed bottom-24 right-5 z-[110] sm:bottom-8 sm:right-8">
         <button type="button" id="openContactForm"
-            class="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-slate-800 to-cyan-700 text-white shadow-xl shadow-slate-900/30 transition hover:scale-105 hover:shadow-2xl focus:outline-none focus:ring-4 focus:ring-cyan-200"
+            class="floating-contact-button flex h-14 w-14 items-center justify-center rounded-full shadow-xl shadow-slate-900/30 transition hover:scale-105 hover:shadow-2xl focus:outline-none"
             aria-label="Open contact form" aria-haspopup="dialog" aria-controls="contactDialog">
             <svg class="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 10h8m-8 4h5m-8 6 1.8-3.6A8 8 0 1 1 12 20a8.8 8.8 0 0 1-3.8-.9L5 20z" />

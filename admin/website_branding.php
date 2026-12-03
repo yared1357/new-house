@@ -173,7 +173,7 @@ if ($error !== '') {
             <?php if (isset($_GET['msg']) && $_GET['msg'] === 'saved'): ?>
                 <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800" role="status">Website branding saved successfully.</div>
             <?php elseif (isset($_GET['msg']) && $_GET['msg'] === 'colors_reset'): ?>
-                <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800" role="status">Header and footer colors were reset to defaults.</div>
+                <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800" role="status">Header and footer colors were reset to defaults. The About cards and floating contact button now use the default header colors.</div>
             <?php endif; ?>
             <?php if ($error !== ''): ?>
                 <div class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700" role="alert"><?= htmlspecialchars($error) ?></div>
@@ -244,7 +244,7 @@ if ($error !== '') {
                 </svg>
             </div>
             <h2 id="reset-colors-title" class="text-lg font-bold">Reset header and footer colors?</h2>
-            <p class="mt-2 text-sm leading-6 text-slate-600">This resets only the four header and footer color fields to their defaults. Your website name and logo will not change.</p>
+            <p class="mt-2 text-sm leading-6 text-slate-600">This resets the four header and footer color fields. The About cards and floating contact button follow the header colors, so they will reset too. Your website name and logo will not change.</p>
             <div class="mt-7 flex gap-3">
                 <button type="button" id="cancel-color-reset" class="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-100">Cancel</button>
                 <button type="button" id="confirm-color-reset" class="min-w-0 flex-1 rounded-xl bg-blue-600 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200">Reset colors</button>
