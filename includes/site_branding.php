@@ -212,6 +212,26 @@ function render_site_branding_styles(array $settings): void
             background-color: color-mix(in srgb, var(--site-footer-text) 10%, var(--site-footer-background)) !important;
             border-color: color-mix(in srgb, var(--site-footer-text) 32%, var(--site-footer-background)) !important;
         }
+        @media (max-width: 639px) {
+            .site-public-footer {
+                text-align: left;
+            }
+            .site-public-footer h5 {
+                margin-bottom: 1rem;
+            }
+            .site-public-footer [aria-label="Social media"] {
+                justify-content: flex-start;
+            }
+            .site-public-footer #newsletter form {
+                width: 100%;
+            }
+            .site-public-footer #newsletter input {
+                min-height: 3rem;
+            }
+            .site-public-footer address {
+                max-width: 20rem;
+            }
+        }
     </style>
     <?php
 }

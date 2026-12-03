@@ -344,37 +344,6 @@ unset($_SESSION['contact_msg']);
 
 <body class="bg-mesh font-sans text-gray-800 antialiased selection:bg-brand-500 selection:text-white">
 
-    <!-- Mobile Bottom Navigation (App Style) -->
-    <div class="md:hidden fixed bottom-0 left-0 right-0 z-[100]" id="mobile-bottom-nav">
-        <div
-            class="bg-brand-600 border-t border-brand-500 shadow-[0_-8px_30px_rgba(0,0,0,0.1)] p-3 pb-6 flex justify-around items-center">
-            <a href="index.php"
-                class="mobile-nav-link flex flex-col items-center justify-center w-14 h-14 text-white border border-white/20 bg-white/30 rounded-2xl transition-all active:scale-95 relative">
-                <svg class="w-5 h-5 mb-0.5" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M12 3L4 9v12h5v-7h6v7h5V9l-8-6z" />
-                </svg>
-                <span class="text-[8px] font-black uppercase tracking-tighter whitespace-nowrap">Home</span>
-            </a>
-
-            <a href="#about"
-                class="mobile-nav-link flex flex-col items-center justify-center w-14 h-14 text-white border border-white/10 bg-white/10 rounded-2xl transition-all active:scale-95">
-                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <span class="text-[8px] font-black uppercase tracking-tighter whitespace-nowrap">About</span>
-            </a>
-            <a href="#contact"
-                class="mobile-nav-link flex flex-col items-center justify-center w-14 h-14 text-white border border-white/10 bg-white/10 rounded-2xl transition-all active:scale-95">
-                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                </svg>
-                <span class="text-[8px] font-black uppercase tracking-tighter whitespace-nowrap">Contact</span>
-            </a>
-        </div>
-    </div>
-
     <!-- Header -->
     <header
         class="site-public-header sticky top-0 w-full z-50 bg-white/80 backdrop-blur-xl border-b border-gray-100/50 transition-all duration-300"
@@ -1088,9 +1057,9 @@ unset($_SESSION['contact_msg']);
     </section>
 
     <!-- Footer -->
-    <footer id="site-footer" class="site-public-footer hidden md:block bg-gray-900 text-gray-300 py-16">
+    <footer id="site-footer" class="site-public-footer block bg-gray-900 text-gray-300 py-10 sm:py-12 lg:py-16">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
+            <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-10 lg:grid-cols-4 lg:gap-12 mb-10 sm:mb-12">
                 <!-- Brand -->
                 <div>
                     <div class="flex items-center gap-2 mb-6">
@@ -1195,7 +1164,7 @@ unset($_SESSION['contact_msg']);
                 </div>
             </div>
 
-            <div class="border-t border-gray-800 pt-8 flex flex-col items-center gap-4 text-center">
+            <div class="border-t border-gray-800 pt-6 sm:pt-8 flex flex-col items-center gap-4 text-center">
                 <p class="text-sm text-gray-500">Copyright&copy;
                     <?php echo date('Y'); ?> <?= htmlspecialchars($siteBranding['site_name']) ?>. Designed by
                     <a href="https://yared.infinityfreeapp.com/" target="_blank"
