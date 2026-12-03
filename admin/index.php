@@ -190,19 +190,19 @@ foreach ($status_counts as $sc) {
                 <div class="grid grid-cols-2 gap-3 md:gap-6 lg:grid-cols-4">
                     <!-- Properties Card -->
                     <a href="manage_properties.php"
-                        class="group bg-white p-3 md:p-6 rounded-xl md:rounded-[2rem] shadow-sm border border-gray-100 hover:shadow-xl hover:shadow-brand-500/5 transition-all duration-500">
-                        <div class="flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
+                        class="group min-h-40 bg-white p-4 md:p-6 rounded-2xl md:rounded-[2rem] shadow-sm border border-gray-100 hover:shadow-xl hover:shadow-brand-500/5 transition-all duration-500">
+                        <div class="flex flex-col md:flex-row md:items-center gap-3 md:gap-4">
                             <div
-                                class="w-10 h-10 md:w-14 md:h-14 bg-brand-50 text-brand-600 rounded-xl md:rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform">
-                                <svg class="w-5 h-5 md:w-7 md:h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                class="w-12 h-12 md:w-14 md:h-14 bg-brand-50 text-brand-600 rounded-xl md:rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                                <svg class="w-6 h-6 md:w-7 md:h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
                                 </svg>
                             </div>
                             <div>
-                                <p class="text-[9px] md:text-xs font-bold text-gray-400 uppercase tracking-widest">Properties</p>
-                                <h4 class="text-xl md:text-3xl font-bold text-gray-900"><?= $total_properties ?></h4>
-                                <div class="mt-1 md:mt-2 flex gap-2 md:gap-3 text-[8px] md:text-[10px] font-bold uppercase tracking-wider">
+                                <p class="text-[10px] md:text-xs font-bold text-gray-400 uppercase tracking-wider md:tracking-widest">Properties</p>
+                                <h4 class="text-2xl md:text-3xl font-bold text-gray-900"><?= $total_properties ?></h4>
+                                <div class="mt-1 md:mt-2 flex flex-wrap gap-2 md:gap-3 text-[9px] md:text-[10px] font-bold uppercase tracking-wider">
                                     <span class="text-green-600"><?= $active_properties ?> Active</span>
                                     <span class="text-red-400"><?= $inactive_properties ?> Inactive</span>
                                 </div>
@@ -212,19 +212,19 @@ foreach ($status_counts as $sc) {
 
                     <!-- Messages Card -->
                     <a href="contacts.php"
-                        class="group bg-white p-3 md:p-6 rounded-xl md:rounded-[2rem] shadow-sm border border-gray-100 hover:shadow-xl hover:shadow-green-500/5 transition-all duration-500">
-                        <div class="flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
+                        class="group min-h-40 bg-white p-4 md:p-6 rounded-2xl md:rounded-[2rem] shadow-sm border border-gray-100 hover:shadow-xl hover:shadow-green-500/5 transition-all duration-500">
+                        <div class="flex flex-col md:flex-row md:items-center gap-3 md:gap-4">
                             <div
-                                class="w-10 h-10 md:w-14 md:h-14 bg-green-50 text-green-600 rounded-xl md:rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform">
-                                <svg class="w-5 h-5 md:w-7 md:h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                class="w-12 h-12 md:w-14 md:h-14 bg-green-50 text-green-600 rounded-xl md:rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                                <svg class="w-6 h-6 md:w-7 md:h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
                                 </svg>
                             </div>
                             <div>
-                                <p class="text-[9px] md:text-xs font-bold text-gray-400 uppercase tracking-widest">Messages</p>
-                                <h4 class="text-xl md:text-3xl font-bold text-gray-900"><?= $total_messages ?></h4>
-                                <p class="mt-1 md:mt-2 text-[8px] md:text-[10px] font-bold uppercase tracking-wider <?= $unread_messages_count > 0 ? 'text-amber-600' : 'text-gray-400' ?>">
+                                <p class="text-[10px] md:text-xs font-bold text-gray-400 uppercase tracking-wider md:tracking-widest">Messages</p>
+                                <h4 class="text-2xl md:text-3xl font-bold text-gray-900"><?= $total_messages ?></h4>
+                                <p class="mt-1 md:mt-2 text-[9px] md:text-[10px] font-bold uppercase tracking-wider <?= $unread_messages_count > 0 ? 'text-amber-600' : 'text-gray-400' ?>">
                                     <?= $unread_messages_count ?> Unread
                                 </p>
                             </div>
@@ -233,36 +233,36 @@ foreach ($status_counts as $sc) {
 
                     <!-- Subscribers Card -->
                     <a href="subscribers.php"
-                        class="group bg-white p-3 md:p-6 rounded-xl md:rounded-[2rem] shadow-sm border border-gray-100 hover:shadow-xl hover:shadow-purple-500/5 transition-all duration-500">
-                        <div class="flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
+                        class="group min-h-40 bg-white p-4 md:p-6 rounded-2xl md:rounded-[2rem] shadow-sm border border-gray-100 hover:shadow-xl hover:shadow-purple-500/5 transition-all duration-500">
+                        <div class="flex flex-col md:flex-row md:items-center gap-3 md:gap-4">
                             <div
-                                class="w-10 h-10 md:w-14 md:h-14 bg-purple-50 text-purple-600 rounded-xl md:rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform">
-                                <svg class="w-5 h-5 md:w-7 md:h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                class="w-12 h-12 md:w-14 md:h-14 bg-purple-50 text-purple-600 rounded-xl md:rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                                <svg class="w-6 h-6 md:w-7 md:h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
                                 </svg>
                             </div>
                             <div>
-                                <p class="text-[9px] md:text-xs font-bold text-gray-400 uppercase tracking-widest">Subscribers</p>
-                                <h4 class="text-xl md:text-3xl font-bold text-gray-900"><?= $total_subscribers ?></h4>
+                                <p class="text-[10px] md:text-xs font-bold text-gray-400 uppercase tracking-wider md:tracking-widest">Subscribers</p>
+                                <h4 class="text-2xl md:text-3xl font-bold text-gray-900"><?= $total_subscribers ?></h4>
                             </div>
                         </div>
                     </a>
 
                     <!-- Homepage Slides Card -->
                     <a href="sliders.php"
-                        class="group bg-white p-3 md:p-6 rounded-xl md:rounded-[2rem] shadow-sm border border-gray-100 hover:shadow-xl hover:shadow-indigo-500/5 transition-all duration-500">
-                        <div class="flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
+                        class="group min-h-40 bg-white p-4 md:p-6 rounded-2xl md:rounded-[2rem] shadow-sm border border-gray-100 hover:shadow-xl hover:shadow-indigo-500/5 transition-all duration-500">
+                        <div class="flex flex-col md:flex-row md:items-center gap-3 md:gap-4">
                             <div
-                                class="w-10 h-10 md:w-14 md:h-14 bg-indigo-50 text-indigo-600 rounded-xl md:rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform">
-                                <svg class="w-5 h-5 md:w-7 md:h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                class="w-12 h-12 md:w-14 md:h-14 bg-indigo-50 text-indigo-600 rounded-xl md:rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                                <svg class="w-6 h-6 md:w-7 md:h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09a10.116 10.116 0 001.283-3.562V11A7.002 7.002 0 0112 4.053V4.5M12 11c0 3.517 1.009 6.799 2.753 9.571m3.44-2.04l-.054-.09a10.116 10.116 0 01-1.283-3.562V11A7.002 7.002 0 0012 4.053V4.5M12 18.75a.75.75 0 110-1.5.75.75 0 010 1.5z" />
                                 </svg>
                             </div>
                             <div>
-                                <p class="text-[9px] md:text-xs font-bold text-gray-400 uppercase tracking-widest">Homepage slides</p>
-                                <h4 class="text-xl md:text-3xl font-bold text-gray-900"><?= $total_slides ?></h4>
+                                <p class="text-[10px] md:text-xs font-bold text-gray-400 uppercase tracking-wider md:tracking-widest">Homepage slides</p>
+                                <h4 class="text-2xl md:text-3xl font-bold text-gray-900"><?= $total_slides ?></h4>
                             </div>
                         </div>
                     </a>

@@ -446,8 +446,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <main class="flex min-h-screen min-w-0 flex-1 flex-col pt-20 md:ml-64 md:pt-0">
         <header class="border-b border-slate-100 bg-white px-5 py-5 md:px-8">
             <h1 class="text-2xl font-bold text-slate-900">About Section</h1>
-            <p class="mt-1 text-sm text-slate-500">Update the homepage About content and preview your typography choices.</p>
-        </header>
+            </header>
         <div class="mx-auto w-full max-w-4xl space-y-6 p-4 md:p-8">
             <?php if (isset($_GET['msg']) && $_GET['msg'] === 'saved'): ?>
                 <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800" role="status">About section saved successfully.</div>
