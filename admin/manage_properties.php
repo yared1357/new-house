@@ -82,9 +82,8 @@ $recent_messages = $pdo->query("SELECT * FROM contact_messages WHERE is_read = 0
         <header
             class="bg-white/80 backdrop-blur border-b border-gray-100 p-4 md:px-8 h-20 sticky top-16 md:top-0 z-20 flex items-center justify-between">
             <div>
-                <h1 class="text-xl font-bold text-gray-900">Company Property Inventory</h1>
-                <p class="text-xs text-gray-400">Manage <?= count($properties) ?> LuxeEstate listings</p>
-            </div>
+                <h1 class="text-xl font-bold text-gray-900">Manage Property</h1>
+                 </div>
 
             <div class="flex items-center gap-4">
                 <!-- Notifications -->
@@ -142,9 +141,6 @@ $recent_messages = $pdo->query("SELECT * FROM contact_messages WHERE is_read = 0
         <!-- Main Content -->
         <main class="flex flex-1 flex-col overflow-y-auto p-4 md:p-8 custom-scrollbar pt-4">
             <div class="max-w-7xl mx-auto space-y-8">
-                <div class="bg-white px-5 py-4 rounded-2xl border border-gray-100 shadow-sm text-sm text-gray-600">
-                    This inventory contains properties managed by LuxeEstate.
-                </div>
 
                 <?php if (isset($_GET['msg'])): ?>
                     <div id="successMessage"
@@ -174,7 +170,7 @@ $recent_messages = $pdo->query("SELECT * FROM contact_messages WHERE is_read = 0
                 <!-- Mobile Card View -->
                 <div class="lg:hidden space-y-4">
                     <div class="flex justify-between items-center px-1 mb-2">
-                        <h3 class="text-lg font-bold text-gray-900">Company Property Inventory</h3>
+                        <h3 class="text-lg font-bold text-gray-900">Manage Property</h3>
                         <a href="add_property.php"
                             class="bg-brand-50 text-brand-600 px-4 py-2 rounded-xl text-xs font-bold hover:bg-brand-100 transition-all">Add
                             New</a>
@@ -300,7 +296,7 @@ $recent_messages = $pdo->query("SELECT * FROM contact_messages WHERE is_read = 0
                 <div
                     class="hidden lg:flex bg-white rounded-[2.5rem] shadow-sm border border-gray-100 overflow-hidden flex-col">
                     <div class="p-8 border-b border-gray-50 flex justify-between items-center">
-                        <h3 class="text-lg font-bold text-gray-900">Company Property Inventory</h3>
+                        <h3 class="text-lg font-bold text-gray-900">Manage Property</h3>
                         <a href="add_property.php"
                             class="bg-brand-50 text-brand-600 px-4 py-2 rounded-xl text-xs font-bold hover:bg-brand-100 transition-all">Add
                             New Property</a>
