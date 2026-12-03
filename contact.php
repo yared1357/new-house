@@ -34,6 +34,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="<?= htmlspecialchars($siteBranding['header_background'], ENT_QUOTES, 'UTF-8') ?>">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="<?= htmlspecialchars($siteBranding['site_name'], ENT_QUOTES, 'UTF-8') ?>">
+    <link rel="manifest" href="/house/manifest.php">
+    <link rel="icon" type="image/png" sizes="192x192" href="/house/assets/pwa-icon-192.png">
+    <link rel="apple-touch-icon" href="/house/assets/pwa-icon-192.png">
     <title>Contact Us | <?= htmlspecialchars($siteBranding['site_name']) ?></title>
     <link
         href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap"
@@ -91,14 +98,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <span class="site-brand-name font-serif text-2xl font-bold tracking-tight"><?= htmlspecialchars($siteBranding['site_name']) ?></span>
                 <?php endif; ?>
             </a>
-            <a href="index.php"
-                class="text-gray-500 hover:text-brand-600 font-medium transition-colors flex items-center gap-2">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                </svg>
-                Back to Home
-            </a>
+            <div class="flex items-center gap-3" data-pwa-header-actions>
+                <a href="index.php"
+                    class="text-gray-500 hover:text-brand-600 font-medium transition-colors flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                    </svg>
+                    Back to Home
+                </a>
+            </div>
         </div>
     </header>
 
@@ -275,6 +284,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             target="_blank" class="text-brand-600 font-bold hover:underline">Y-Global System Solution</a> All rights
         reserved.
     </footer>
+    <script src="/house/assets/pwa-register.js" defer></script>
 </body>
 
 </html>

@@ -4,7 +4,7 @@ function get_site_branding(PDO $pdo): array
     $defaults = [
         'site_name' => 'LuxeEstate',
         'logo_path' => null,
-        'header_background' => '#1d269a',
+        'header_background' => '#212450',
         'header_text' => '#ffffff',
         'footer_background' => '#111827',
         'footer_text' => '#d1d5db',
@@ -151,6 +151,18 @@ function render_site_branding_styles(array $settings): void
             background-color: color-mix(in srgb, var(--site-header-text) 18%, transparent) !important;
         }
         .site-public-header a.site-header-phone svg {
+            color: var(--site-header-text) !important;
+        }
+        .site-public-header button.site-header-phone {
+            border-color: color-mix(in srgb, var(--site-header-text) 24%, transparent) !important;
+            background-color: color-mix(in srgb, var(--site-header-text) 10%, transparent) !important;
+            color: var(--site-header-text) !important;
+        }
+        .site-public-header button.site-header-phone:hover,
+        .site-public-header button.site-header-phone:focus-visible {
+            background-color: color-mix(in srgb, var(--site-header-text) 18%, transparent) !important;
+        }
+        .site-public-header button.site-header-phone svg {
             color: var(--site-header-text) !important;
         }
         @supports not (background-color: color-mix(in srgb, black, transparent)) {

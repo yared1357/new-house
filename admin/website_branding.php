@@ -12,7 +12,7 @@ if (empty($_SESSION['branding_csrf_token'])) {
 $defaults = [
     'site_name' => 'LuxeEstate',
     'logo_path' => null,
-    'header_background' => '#1d269a',
+    'header_background' => '#212450',
     'header_text' => '#ffffff',
     'footer_background' => '#111827',
     'footer_text' => '#d1d5db',

@@ -113,6 +113,13 @@ unset($_SESSION['contact_msg']);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="<?= htmlspecialchars($siteBranding['header_background'], ENT_QUOTES, 'UTF-8') ?>">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="<?= htmlspecialchars($siteBranding['site_name'], ENT_QUOTES, 'UTF-8') ?>">
+    <link rel="manifest" href="/house/manifest.php">
+    <link rel="icon" type="image/png" sizes="192x192" href="/house/assets/pwa-icon-192.png">
+    <link rel="apple-touch-icon" href="/house/assets/pwa-icon-192.png">
     <title><?= htmlspecialchars($siteBranding['site_name']) ?> | Premium International Real Estate</title>
 
     <!-- Fonts -->
@@ -397,7 +404,7 @@ unset($_SESSION['contact_msg']);
                 </nav>
 
                 <!-- Public navigation action -->
-                <div class="flex items-center space-x-4">
+                <div class="flex items-center space-x-4" data-pwa-header-actions>
                     <?php if ($companyPhone !== ''): ?>
                         <a href="tel:<?= htmlspecialchars(preg_replace('/[^0-9+]/', '', $companyPhone), ENT_QUOTES, 'UTF-8') ?>"
                             class="site-header-phone flex h-10 w-10 items-center justify-center rounded-full border shadow-sm transition focus:outline-none focus:ring-4 focus:ring-current/20"
@@ -1476,6 +1483,7 @@ unset($_SESSION['contact_msg']);
             }
         })();
     </script>
+    <script src="/house/assets/pwa-register.js" defer></script>
 </body>
 
 </html>

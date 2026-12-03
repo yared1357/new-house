@@ -51,6 +51,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['send_inquiry'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="<?= htmlspecialchars($siteBranding['header_background'], ENT_QUOTES, 'UTF-8') ?>">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="<?= htmlspecialchars($siteBranding['site_name'], ENT_QUOTES, 'UTF-8') ?>">
+    <link rel="manifest" href="/house/manifest.php">
+    <link rel="icon" type="image/png" sizes="192x192" href="/house/assets/pwa-icon-192.png">
+    <link rel="apple-touch-icon" href="/house/assets/pwa-icon-192.png">
     <title><?php echo htmlspecialchars($prop['title']); ?> | <?= htmlspecialchars($siteBranding['site_name']) ?></title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link
@@ -415,6 +422,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['send_inquiry'])) {
             },
         });
     </script>
+    <script src="/house/assets/pwa-register.js" defer></script>
 </body>
 
 </html>

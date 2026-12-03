@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS `site_settings` (
   `id` tinyint(1) NOT NULL DEFAULT 1,
   `site_name` varchar(80) NOT NULL DEFAULT 'LuxeEstate',
   `logo_path` varchar(255) DEFAULT NULL,
-  `header_background` char(7) NOT NULL DEFAULT '#1d269a',
+  `header_background` char(7) NOT NULL DEFAULT '#212450',
   `header_text` char(7) NOT NULL DEFAULT '#ffffff',
   `footer_background` char(7) NOT NULL DEFAULT '#111827',
   `footer_text` char(7) NOT NULL DEFAULT '#d1d5db',
