@@ -800,7 +800,7 @@ unset($_SESSION['contact_msg']);
             <?php if ($aboutPrinciples): ?>
                 <div class="relative mt-8">
                     <div class="mb-3 flex items-center justify-between gap-3">
-                        <p class="text-xs font-semibold text-black">Explore more</p>
+                        <p class="text-xs font-semibold text-black"></p>
                         <div class="flex gap-2">
                             <button type="button" data-about-cards-prev aria-label="Previous About cards" class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-sky-100">
                                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m15 19-7-7 7-7" /></svg>
