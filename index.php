@@ -184,6 +184,14 @@ unset($_SESSION['contact_msg']);
             border-bottom: 1px solid rgba(0, 0, 0, 0.05);
         }
 
+        .about-leadership-track {
+            scrollbar-width: none;
+        }
+
+        .about-leadership-track::-webkit-scrollbar {
+            display: none;
+        }
+
         .bg-mesh {
             background-color: #ffffff;
             background-image:
@@ -854,10 +862,25 @@ unset($_SESSION['contact_msg']);
             <?php endif; ?>
 
             <?php if ($aboutLeadership): ?>
-                <div class="relative mt-8 space-y-8">
+                <div class="relative mt-8">
+                    <?php if (count($aboutLeadership) > 1): ?>
+                        <div class="mb-4 flex items-center justify-between gap-3">
+                            <p class="text-sm font-semibold text-slate-600">Leadership</p>
+                            <div class="flex items-center gap-2">
+                                <span data-leadership-count aria-live="polite" class="min-w-12 text-center text-xs font-bold tabular-nums text-slate-500">1 / <?= count($aboutLeadership) ?></span>
+                                <button type="button" data-leadership-prev aria-label="Previous leadership profile" class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-sky-100 disabled:cursor-not-allowed disabled:opacity-40">
+                                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m15 19-7-7 7-7" /></svg>
+                                </button>
+                                <button type="button" data-leadership-next aria-label="Next leadership profile" class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-sky-100 disabled:cursor-not-allowed disabled:opacity-40">
+                                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 5 7 7-7 7" /></svg>
+                                </button>
+                            </div>
+                        </div>
+                    <?php endif; ?>
+                    <div id="aboutLeadershipTrack" class="about-leadership-track flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain">
                     <?php foreach ($aboutLeadership as $person): ?>
                         <?php $imageOnRight = ($person['image_side'] ?? 'left') === 'right'; ?>
-                        <article class="grid items-center gap-6 lg:grid-cols-12 lg:gap-10">
+                        <article data-leadership-slide class="grid w-full shrink-0 snap-start items-center gap-6 lg:grid-cols-12 lg:gap-10">
                             <div class="order-1 flex min-h-64 items-center justify-center overflow-hidden rounded-[2rem] lg:col-span-5 lg:min-h-[360px] <?= $imageOnRight ? 'lg:order-2' : 'lg:order-1' ?>">
                                 <?php if (!empty($person['image_path'])): ?>
                                     <img src="<?= htmlspecialchars((string) $person['image_path'], ENT_QUOTES, 'UTF-8') ?>"
@@ -884,6 +907,7 @@ unset($_SESSION['contact_msg']);
                             </div>
                         </article>
                     <?php endforeach; ?>
+                    </div>
                 </div>
             <?php endif; ?>
         </div>
@@ -1346,6 +1370,43 @@ unset($_SESSION['contact_msg']);
             aboutCardsTrack.addEventListener('scroll', updateAboutCardsNav, { passive: true });
             window.addEventListener('resize', updateAboutCardsNav);
             updateAboutCardsNav();
+        }
+
+        const leadershipTrack = document.getElementById('aboutLeadershipTrack');
+        if (leadershipTrack) {
+            const leadershipSlides = [...leadershipTrack.querySelectorAll('[data-leadership-slide]')];
+            const previousLeadershipButton = document.querySelector('[data-leadership-prev]');
+            const nextLeadershipButton = document.querySelector('[data-leadership-next]');
+            const leadershipCounter = document.querySelector('[data-leadership-count]');
+            const updateLeadershipControls = () => {
+                if (!leadershipSlides.length) return;
+                const activeIndex = Math.min(
+                    leadershipSlides.length - 1,
+                    Math.max(0, Math.round(leadershipTrack.scrollLeft / leadershipTrack.clientWidth))
+                );
+                if (leadershipCounter) {
+                    leadershipCounter.textContent = `${activeIndex + 1} / ${leadershipSlides.length}`;
+                }
+                if (previousLeadershipButton) {
+                    previousLeadershipButton.disabled = activeIndex === 0;
+                }
+                if (nextLeadershipButton) {
+                    nextLeadershipButton.disabled = activeIndex === leadershipSlides.length - 1;
+                }
+            };
+            const goToLeadershipSlide = (direction) => {
+                const activeIndex = Math.round(leadershipTrack.scrollLeft / leadershipTrack.clientWidth);
+                const nextIndex = Math.min(leadershipSlides.length - 1, Math.max(0, activeIndex + direction));
+                leadershipTrack.scrollTo({
+                    left: nextIndex * leadershipTrack.clientWidth,
+                    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+                });
+            };
+            previousLeadershipButton?.addEventListener('click', () => goToLeadershipSlide(-1));
+            nextLeadershipButton?.addEventListener('click', () => goToLeadershipSlide(1));
+            leadershipTrack.addEventListener('scroll', updateLeadershipControls, { passive: true });
+            window.addEventListener('resize', updateLeadershipControls);
+            updateLeadershipControls();
         }
 
         // Sticky Header Shadow on Scroll
