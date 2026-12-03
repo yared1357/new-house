@@ -205,8 +205,33 @@ unset($_SESSION['contact_msg']);
         }
 
         .floating-contact-button {
+            position: relative;
+            isolation: isolate;
             background-color: var(--site-header-background);
             color: var(--site-header-text);
+        }
+
+        .floating-contact-button::before {
+            position: absolute;
+            z-index: -1;
+            inset: -3px;
+            border: 1px solid color-mix(in srgb, var(--site-header-background) 45%, var(--site-header-text));
+            border-radius: 9999px;
+            content: "";
+            animation: contact-button-wave 3.8s ease-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes contact-button-wave {
+            0% {
+                opacity: 0.35;
+                transform: scale(1);
+            }
+
+            100% {
+                opacity: 0;
+                transform: scale(1.35);
+            }
         }
 
         .floating-contact-button:hover {
@@ -216,6 +241,12 @@ unset($_SESSION['contact_msg']);
         .floating-contact-button:focus-visible {
             outline: 3px solid var(--site-header-text);
             outline-offset: 4px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .floating-contact-button::before {
+                animation: none;
+            }
         }
 
         .hero-gradient {
@@ -930,10 +961,8 @@ unset($_SESSION['contact_msg']);
                             </svg>
                         </span>
                         <div>
-                            <p class="mb-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-cyan-200">Property inquiry</p>
-                            <h2 id="contactDialogTitle" class="font-serif text-2xl font-semibold tracking-tight sm:text-3xl">Let’s find your place</h2>
-                            <p class="mt-1 text-sm text-slate-200">Tell us what you’re looking for. Our team will be in touch.</p>
-                        </div>
+                            <h2 id="contactDialogTitle" class="font-serif text-2xl font-semibold tracking-tight sm:text-3xl">Contact Us</h2>
+                             </div>
                     </div>
                 </div>
 
