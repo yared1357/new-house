@@ -76,8 +76,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $temporaryFile = $upload['tmp_name'] ?? null;
                 if (($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_string($temporaryFile) || !is_uploaded_file($temporaryFile)) {
                     $error = 'The logo upload failed. Please choose the image again.';
-                } elseif (($upload['size'] ?? 0) > 2 * 1024 * 1024) {
-                    $error = 'The logo must be 2 MB or smaller.';
+                } elseif (($upload['size'] ?? 0) > 10 * 1024 * 1024) {
+                    $error = 'The logo must be 10 MB or smaller.';
                 } else {
                     $finfo = new finfo(FILEINFO_MIME_TYPE);
                     $mime = $finfo->file($upload['tmp_name']);
@@ -180,13 +180,13 @@ if ($error !== '') {
             <?php endif; ?>
             <form method="post" enctype="multipart/form-data" class="space-y-6 rounded-2xl border border-slate-200 bg-white p-5 md:p-7">
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['branding_csrf_token']) ?>">
-                <input type="hidden" name="MAX_FILE_SIZE" value="2097152">
+                <input type="hidden" name="MAX_FILE_SIZE" value="10485760">
                 <div class="grid gap-5 md:grid-cols-2">
                     <label class="block text-sm font-semibold text-slate-700">Website name
                         <input name="site_name" maxlength="80" required value="<?= htmlspecialchars($settings['site_name']) ?>" class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal">
                     </label>
                     <div>
-                        <label class="block text-sm font-semibold text-slate-700" for="logo">Logo image <span class="font-normal text-slate-400">(PNG, JPEG, or WebP; up to 2 MB)</span></label>
+                        <label class="block text-sm font-semibold text-slate-700" for="logo">Logo image <span class="font-normal text-slate-400">(PNG, JPEG, or WebP; up to 10 MB)</span></label>
                         <?php if (!empty($settings['logo_path'])): ?>
                             <div class="mt-3 flex flex-wrap items-center gap-4 rounded-xl bg-slate-50 p-4">
                                 <img src="../<?= htmlspecialchars($settings['logo_path']) ?>" alt="Current website logo" class="h-16 max-w-48 object-contain">
@@ -196,19 +196,30 @@ if ($error !== '') {
                         <input id="logo" name="logo" type="file" accept="image/png,image/jpeg,image/webp" class="mt-3 block w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
                     </div>
                 </div>
-                <div class="grid gap-5 sm:grid-cols-2">
+                <div class="grid gap-4">
                     <?php foreach ([
-                        'header_background' => 'Header background color',
-                        'header_text' => 'Header text color',
-                        'footer_background' => 'Footer background color',
-                        'footer_text' => 'Footer text color',
-                    ] as $field => $label): ?>
-                        <label class="block text-sm font-semibold text-slate-700"><?= htmlspecialchars($label) ?>
-                            <span class="mt-1 flex items-center gap-3 rounded-xl border border-slate-300 px-3 py-2">
-                                <input name="<?= htmlspecialchars($field) ?>" type="color" value="<?= htmlspecialchars($settings[$field]) ?>" data-branding-color required class="h-10 w-14 cursor-pointer rounded border-0 bg-transparent p-0">
-                                <span data-color-value="<?= htmlspecialchars($field) ?>" class="font-mono text-sm font-normal text-slate-500"><?= htmlspecialchars($settings[$field]) ?></span>
-                            </span>
-                        </label>
+                        'Header' => [
+                            'header_background' => 'Background color',
+                            'header_text' => 'Text color',
+                        ],
+                        'Footer' => [
+                            'footer_background' => 'Background color',
+                            'footer_text' => 'Text color',
+                        ],
+                    ] as $section => $colors): ?>
+                        <fieldset class="rounded-xl border border-slate-200 p-4">
+                            <legend class="px-1 text-sm font-bold text-slate-800"><?= htmlspecialchars($section) ?> colors</legend>
+                            <div class="grid grid-cols-2 gap-3">
+                                <?php foreach ($colors as $field => $label): ?>
+                                    <label class="block text-sm font-semibold text-slate-700"><?= htmlspecialchars($label) ?>
+                                        <span class="mt-1 flex items-center gap-3 rounded-xl border border-slate-300 px-3 py-2">
+                                            <input name="<?= htmlspecialchars($field) ?>" type="color" value="<?= htmlspecialchars($settings[$field]) ?>" data-branding-color required class="h-10 w-14 cursor-pointer rounded border-0 bg-transparent p-0">
+                                            <span data-color-value="<?= htmlspecialchars($field) ?>" class="font-mono text-sm font-normal text-slate-500"><?= htmlspecialchars($settings[$field]) ?></span>
+                                        </span>
+                                    </label>
+                                <?php endforeach; ?>
+                            </div>
+                        </fieldset>
                     <?php endforeach; ?>
                 </div>
                 <div class="flex flex-wrap justify-between gap-3 border-t border-slate-100 pt-5">

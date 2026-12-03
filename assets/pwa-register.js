@@ -28,8 +28,23 @@ refreshButton.addEventListener('click', () => {
 
 const insertRefreshButton = () => {
     const headerActions = document.querySelector('[data-pwa-header-actions]');
-    if (!headerActions || document.getElementById(refreshButton.id)) return;
-    headerActions.prepend(refreshButton);
+    if (document.getElementById(refreshButton.id)) return;
+
+    if (headerActions) {
+        headerActions.prepend(refreshButton);
+        return;
+    }
+
+    if (window.location.pathname.startsWith('/house/admin/')) {
+        const mobileMenuToggle = document.getElementById('sidebarToggle');
+        if (!mobileMenuToggle) return;
+
+        refreshButton.className = 'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white transition hover:bg-slate-800 focus:outline-none focus:ring-4 focus:ring-slate-600 disabled:cursor-wait';
+        const menuActions = document.createElement('div');
+        menuActions.className = 'flex items-center gap-1';
+        mobileMenuToggle.replaceWith(menuActions);
+        menuActions.append(refreshButton, mobileMenuToggle);
+    }
 };
 
 if (document.readyState === 'loading') {

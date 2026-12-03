@@ -187,7 +187,7 @@ foreach ($status_counts as $sc) {
                 <?php endif; ?>
 
                 <!-- Stats Grid -->
-                <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6">
+                <div class="grid grid-cols-2 gap-3 md:gap-6 lg:grid-cols-4">
                     <!-- Properties Card -->
                     <a href="manage_properties.php"
                         class="group bg-white p-3 md:p-6 rounded-xl md:rounded-[2rem] shadow-sm border border-gray-100 hover:shadow-xl hover:shadow-brand-500/5 transition-all duration-500">
@@ -224,6 +224,9 @@ foreach ($status_counts as $sc) {
                             <div>
                                 <p class="text-[9px] md:text-xs font-bold text-gray-400 uppercase tracking-widest">Messages</p>
                                 <h4 class="text-xl md:text-3xl font-bold text-gray-900"><?= $total_messages ?></h4>
+                                <p class="mt-1 md:mt-2 text-[8px] md:text-[10px] font-bold uppercase tracking-wider <?= $unread_messages_count > 0 ? 'text-amber-600' : 'text-gray-400' ?>">
+                                    <?= $unread_messages_count ?> Unread
+                                </p>
                             </div>
                         </div>
                     </a>
@@ -246,20 +249,20 @@ foreach ($status_counts as $sc) {
                         </div>
                     </a>
 
-                    <!-- Security Settings Card -->
-                    <a href="change_password.php"
-                        class="group bg-white p-3 md:p-6 rounded-xl md:rounded-[2rem] shadow-sm border border-gray-100 hover:shadow-xl hover:shadow-orange-500/5 transition-all duration-500">
+                    <!-- Homepage Slides Card -->
+                    <a href="sliders.php"
+                        class="group bg-white p-3 md:p-6 rounded-xl md:rounded-[2rem] shadow-sm border border-gray-100 hover:shadow-xl hover:shadow-indigo-500/5 transition-all duration-500">
                         <div class="flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
                             <div
-                                class="w-10 h-10 md:w-14 md:h-14 bg-orange-50 text-orange-600 rounded-xl md:rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                                class="w-10 h-10 md:w-14 md:h-14 bg-indigo-50 text-indigo-600 rounded-xl md:rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform">
                                 <svg class="w-5 h-5 md:w-7 md:h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09a10.116 10.116 0 001.283-3.562V11A7.002 7.002 0 0112 4.053V4.5M12 11c0 3.517 1.009 6.799 2.753 9.571m3.44-2.04l-.054-.09a10.116 10.116 0 01-1.283-3.562V11A7.002 7.002 0 0012 4.053V4.5M12 18.75a.75.75 0 110-1.5.75.75 0 010 1.5z" />
                                 </svg>
                             </div>
                             <div>
-                                <p class="text-[9px] md:text-xs font-bold text-gray-400 uppercase tracking-widest">Security</p>
-                                <h4 class="text-xl md:text-2xl font-bold text-gray-900">Account settings</h4>
+                                <p class="text-[9px] md:text-xs font-bold text-gray-400 uppercase tracking-widest">Homepage slides</p>
+                                <h4 class="text-xl md:text-3xl font-bold text-gray-900"><?= $total_slides ?></h4>
                             </div>
                         </div>
                     </a>

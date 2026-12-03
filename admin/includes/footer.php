@@ -27,6 +27,7 @@
     </div>
 </dialog>
 
+<script src="../assets/pwa-register.js" defer></script>
 <script>
     (() => {
         const dialog = document.getElementById('adminConfirmDialog');
