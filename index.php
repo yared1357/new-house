@@ -1059,9 +1059,9 @@ unset($_SESSION['contact_msg']);
     <!-- Footer -->
     <footer id="site-footer" class="site-public-footer block bg-gray-900 text-gray-300 py-10 sm:py-12 lg:py-16">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-10 lg:grid-cols-4 lg:gap-12 mb-10 sm:mb-12">
+            <div class="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-2 sm:gap-10 lg:grid-cols-4 lg:gap-12 mb-10 sm:mb-12">
                 <!-- Brand -->
-                <div>
+                <div class="order-1">
                     <div class="flex items-center gap-2 mb-6">
                         <?php if (!empty($siteBranding['logo_path'])): ?>
                             <?php render_site_brand($siteBranding, 'h-8 max-w-12 rounded-lg', ''); ?>
@@ -1086,7 +1086,7 @@ unset($_SESSION['contact_msg']);
                 </div>
 
                 <?php if ($siteBranding['phone_numbers']): ?>
-                    <div>
+                    <div class="order-3 lg:order-2">
                         <h5 class="text-white font-bold text-lg mb-6">Call Us</h5>
                         <ul class="space-y-4 text-sm">
                             <?php foreach ($siteBranding['phone_numbers'] as $contactPhone): ?>
@@ -1110,7 +1110,7 @@ unset($_SESSION['contact_msg']);
                 <?php endif; ?>
 
                 <?php if ($siteBranding['office_addresses']): ?>
-                    <div>
+                    <div class="order-4 lg:order-3">
                         <h5 class="text-white font-bold text-lg mb-6">Our Addresses</h5>
                         <ul class="space-y-5">
                             <?php foreach ($siteBranding['office_addresses'] as $officeAddress): ?>
@@ -1132,7 +1132,7 @@ unset($_SESSION['contact_msg']);
                 <?php endif; ?>
 
                 <!-- Newsletter -->
-                <div id="newsletter">
+                <div id="newsletter" class="order-2 lg:order-4">
                     <h5 class="text-white font-bold text-lg mb-6">Subscribe</h5>
                    
                     <?php if ($subscribe_msg): ?>

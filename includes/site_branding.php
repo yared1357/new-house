@@ -216,20 +216,42 @@ function render_site_branding_styles(array $settings): void
             .site-public-footer {
                 text-align: left;
             }
+            .site-public-footer .grid > * {
+                min-width: 0;
+            }
+            .site-public-footer .site-brand-name {
+                max-width: 7.5rem;
+                font-size: 1.05rem;
+                line-height: 1.25;
+            }
             .site-public-footer h5 {
                 margin-bottom: 1rem;
+                font-size: 1rem;
+                line-height: 1.25;
             }
             .site-public-footer [aria-label="Social media"] {
                 justify-content: flex-start;
             }
             .site-public-footer #newsletter form {
                 width: 100%;
+                gap: 0.375rem;
             }
             .site-public-footer #newsletter input {
                 min-height: 3rem;
+                width: 100%;
+                padding-left: 0.625rem;
+                padding-right: 0.625rem;
+                font-size: 0.75rem;
+            }
+            .site-public-footer #newsletter button {
+                width: 2.75rem;
+            }
+            .site-public-footer li {
+                min-width: 0;
             }
             .site-public-footer address {
-                max-width: 20rem;
+                max-width: 100%;
+                overflow-wrap: anywhere;
             }
         }
     </style>
