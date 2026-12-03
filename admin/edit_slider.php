@@ -16,7 +16,7 @@ $stmt->execute([$id]);
 $slider = $stmt->fetch();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $title = $_POST['title'];
+    $title = trim($_POST['title'] ?? '');
     $description = $_POST['description'];
 
     $image_path = $slider['image'];
@@ -92,7 +92,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                     </svg>
                 </a>
-                <h1 class="text-lg font-bold text-gray-900">Edit Slider</h1>
+                <h1 class="text-lg font-bold text-green-900">Edit Slider</h1>
             </div>
             <button form="sliderForm" type="submit"
                 class="bg-blue-600 text-white px-5 py-2 rounded-xl font-bold text-sm shadow-lg shadow-blue-500/20 hover:bg-blue-700 active:scale-95 transition-all">
@@ -101,14 +101,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </header>
 
         <main class="flex flex-1 flex-col overflow-y-auto p-3 md:p-8 custom-scrollbar pt-2">
-            <div class="max-w-xl mx-auto py-2">
+            <div class="mx-auto w-full max-w-3xl py-2">
                 <form id="sliderForm" method="POST" enctype="multipart/form-data"
                     class="space-y-4 pb-20 animate-fade-in">
                     <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 space-y-6">
                         <div class="space-y-1">
                             <label class="text-[10px] font-bold text-gray-500 uppercase tracking-widest ml-1">Slider
                                 Title</label>
-                            <input type="text" name="title" required
+                            <input type="text" name="title"
                                 value="<?php echo htmlspecialchars($slider['title']); ?>"
                                 class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-4 py-3.5 focus:ring-2 focus:ring-blue-500/20 outline-none text-sm font-medium">
                         </div>

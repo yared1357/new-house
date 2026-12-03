@@ -176,17 +176,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </button>
         </header>
 
-        <main class="flex flex-1 flex-col overflow-y-auto p-3 md:p-8 custom-scrollbar">
-            <div class="max-w-2xl mx-auto py-2">
+        <main class="flex flex-1 flex-col overflow-y-auto bg-gradient-to-br from-slate-50 via-white to-blue-50/40 p-3 md:p-8 custom-scrollbar">
+            <div class="mx-auto w-full max-w-5xl py-3 md:py-6">
+                <div class="mb-6 hidden md:block">
+                    <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">Create a new listing</h2>
+                    </div>
                 <?php if ($error): ?>
-                    <div class="bg-red-50 text-red-600 p-3 rounded-xl mb-4 border border-red-100 text-xs font-medium">
+                    <div class="mb-5 flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-700 shadow-sm" role="alert">
+                        <svg class="mt-0.5 h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h16.9a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /></svg>
                         <?php echo htmlspecialchars($error); ?>
                     </div>
                 <?php endif; ?>
 
                 <?php if (isset($_GET['msg']) && $_GET['msg'] === 'success'): ?>
                     <div id="successMessage"
-                        class="bg-green-50 text-green-600 p-3 rounded-xl mb-4 border border-green-100 text-xs font-medium transition-opacity duration-500">
+                        class="mb-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-700 shadow-sm transition-opacity duration-500" role="status">
                         Property added successfully!
                     </div>
                     <script>
@@ -203,12 +207,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </script>
                 <?php endif; ?>
 
-                <form id="propertyForm" method="POST" enctype="multipart/form-data" class="space-y-4 pb-20">
+                <form id="propertyForm" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 gap-5 pb-20 lg:grid-cols-2 lg:gap-6">
                     <!-- General Details -->
-                    <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-4 md:p-6 space-y-4">
+                    <div class="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-900/5 transition-shadow hover:shadow-md md:p-7 space-y-5">
                         <h2
-                            class="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-blue-500"></span> Basic Information
+                            class="flex items-center gap-3 text-sm font-bold tracking-tight text-slate-900">
+                            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 10.5 12 3l9 7.5M5.5 9v11h13V9M9 20v-6h6v6" /></svg>
+                            </span>
+                            <span><span class="block">Basic information</span><span class="mt-0.5 block text-xs font-normal text-slate-500">Name and location</span></span>
                         </h2>
 
                         <div class="space-y-1">
@@ -252,10 +259,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </div>
 
                     <!-- Pricing & Stats -->
-                    <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-4 md:p-6 space-y-4">
+                    <div class="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-900/5 transition-shadow hover:shadow-md md:p-7 space-y-5">
                         <h2
-                            class="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Specifics & Pricing
+                            class="flex items-center gap-3 text-sm font-bold tracking-tight text-slate-900">
+                            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8c-2.2 0-4 .9-4 2s1.8 2 4 2 4 .9 4 2-1.8 2-4 2m0-10V5m0 14v-3m9-4a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
+                            </span>
+                            <span><span class="block">Pricing & details</span><span class="mt-0.5 block text-xs font-normal text-slate-500">Status, area, and features</span></span>
                         </h2>
 
                         <div class="grid grid-cols-2 gap-3">
@@ -313,10 +323,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </div>
 
                     <!-- Media Section -->
-                    <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-4 md:p-6 space-y-4">
+                    <div class="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-900/5 transition-shadow hover:shadow-md md:p-7 space-y-5">
                         <h2
-                            class="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-indigo-500"></span> Photos & Gallery
+                            class="flex items-center gap-3 text-sm font-bold tracking-tight text-slate-900">
+                            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm0 12 5-5 4 4 3-3 6 6M8.5 9.5h.01" /></svg>
+                            </span>
+                            <span><span class="block">Photos & gallery</span><span class="mt-0.5 block text-xs font-normal text-slate-500">Choose a cover and extra images</span></span>
                         </h2>
 
                         <div class="space-y-4">
@@ -363,24 +376,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </div>
 
                     <!-- Description -->
-                    <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-4 md:p-6 space-y-4">
+                    <div class="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-900/5 transition-shadow hover:shadow-md md:p-7 space-y-5">
                         <h2
-                            class="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-amber-500"></span> Extra Information
+                            class="flex items-center gap-3 text-sm font-bold tracking-tight text-slate-900">
+                            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 16v.01M12 12a2 2 0 1 0-2-2m2 10a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z" /></svg>
+                            </span>
+                            <span><span class="block">Description</span><span class="mt-0.5 block text-xs font-normal text-slate-500">Help visitors understand the property</span></span>
                         </h2>
                         <textarea name="description" rows="5" placeholder="Write a catchy description..."
                             class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-4 py-3 focus:ring-2 focus:ring-amber-500/20 outline-none resize-none text-sm font-medium"></textarea>
                     </div>
 
                     <!-- Form Buttons -->
-                    <div class="flex gap-3 pt-2">
+                    <div class="flex gap-3 pt-1 lg:col-span-2 lg:justify-end">
                         <a href="manage_properties.php"
-                            class="flex-1 bg-red-600 text-white font-bold py-4 rounded-2xl hover:bg-red-700 transition-all text-center flex items-center justify-center text-sm shadow-lg shadow-red-500/20 active:scale-95">
+                            class="flex-1 rounded-2xl border border-slate-200 bg-white px-6 py-3.5 text-center text-sm font-bold text-slate-600 shadow-sm transition hover:bg-slate-50 active:scale-[0.98] lg:flex-none">
                             Cancel
                         </a>
                         <button type="submit"
-                            class="flex-[2] bg-blue-600 text-white font-bold py-4 rounded-2xl shadow-xl shadow-blue-500/30 hover:bg-blue-700 transition-all active:scale-95 text-sm">
-                            Publish Listing
+                            class="flex-[2] rounded-2xl bg-gradient-to-r from-blue-700 to-indigo-600 px-8 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-900/20 transition hover:-translate-y-0.5 hover:shadow-xl active:scale-[0.98] lg:flex-none">
+                            Publish property
                         </button>
                     </div>
                 </form>

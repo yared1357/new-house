@@ -239,14 +239,6 @@ $recent_messages = $pdo->query("SELECT * FROM contact_messages WHERE is_read = 0
                                     </div>
                                 </div>
 
-                                <div class="flex items-center gap-2 mb-4 bg-gray-50 p-2 rounded-lg">
-                                    <div class="w-8 h-8 rounded-full bg-brand-100 flex items-center justify-center text-brand-600 font-bold text-xs">L</div>
-                                    <div class="flex-1 min-w-0">
-                                        <p class="text-xs font-bold text-gray-900 truncate">LuxeEstate</p>
-                                        <p class="text-[10px] text-gray-500">Company Listing</p>
-                                    </div>
-                                </div>
-
                                 <div class="flex gap-2 pt-2 border-t border-gray-100">
                                     <a href="../property_details.php?id=<?= $property['id'] ?>" target="_blank"
                                         class="flex-1 flex items-center justify-center gap-1 px-3 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-600 transition-all text-sm font-bold">
@@ -303,24 +295,21 @@ $recent_messages = $pdo->query("SELECT * FROM contact_messages WHERE is_read = 0
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left">
-                            <thead class="bg-gray-50/50">
+                            <thead class="bg-brand-50">
                                 <th
-                                    class="px-8 py-4 text-[10px] font-bold text-gray-400 uppercase tracking-widest whitespace-nowrap">
+                                    class="px-8 py-4 text-[10px] font-bold text-brand-900 uppercase tracking-widest whitespace-nowrap">
                                     Info</th>
                                 <th
-                                    class="px-8 py-4 text-[10px] font-bold text-gray-400 uppercase tracking-widest whitespace-nowrap">
-                                    Company</th>
-                                <th
-                                    class="px-8 py-4 text-[10px] font-bold text-gray-400 uppercase tracking-widest whitespace-nowrap">
+                                    class="px-8 py-4 text-[10px] font-bold text-brand-900 uppercase tracking-widest whitespace-nowrap">
                                     Price</th>
                                 <th
-                                    class="px-8 py-4 text-[10px] font-bold text-gray-400 uppercase tracking-widest whitespace-nowrap">
+                                    class="px-8 py-4 text-[10px] font-bold text-brand-900 uppercase tracking-widest whitespace-nowrap">
                                     Type</th>
                                 <th
-                                    class="px-8 py-4 text-[10px] font-bold text-gray-400 uppercase tracking-widest whitespace-nowrap">
+                                    class="px-8 py-4 text-[10px] font-bold text-brand-900 uppercase tracking-widest whitespace-nowrap">
                                     Status</th>
                                 <th
-                                    class="px-8 py-4 text-[10px] font-bold text-gray-400 uppercase tracking-widest text-right whitespace-nowrap">
+                                    class="px-8 py-4 text-[10px] font-bold text-brand-900 uppercase tracking-widest text-right whitespace-nowrap">
                                     Action</th>
                             </thead>
                             <tbody class="divide-y divide-gray-50">
@@ -342,9 +331,6 @@ $recent_messages = $pdo->query("SELECT * FROM contact_messages WHERE is_read = 0
                                                     </p>
                                                 </div>
                                             </div>
-                                        </td>
-                                        <td class="px-8 py-5 whitespace-nowrap">
-                                            <span class="text-xs font-bold text-gray-900">LuxeEstate</span>
                                         </td>
                                         <td class="px-8 py-5 whitespace-nowrap">
                                             <span class="font-bold text-brand-600 text-sm"><span
