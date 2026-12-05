@@ -38,7 +38,7 @@ CREATE TABLE IF NOT EXISTS `site_settings` (
   `about_image` varchar(255) DEFAULT 'assets/images/house.jpg',
   `about_title_color` char(7) NOT NULL DEFAULT '#111827',
   `about_content_color` char(7) NOT NULL DEFAULT '#111827',
-  `about_alignment` enum('left','center','right') NOT NULL DEFAULT 'left',
+  `about_alignment` enum('left','center','right','justify') NOT NULL DEFAULT 'left',
   `about_title_font` enum('outfit','arial','georgia','verdana','mono','sans','serif') NOT NULL DEFAULT 'serif',
   `about_content_font` enum('outfit','arial','georgia','verdana','mono','sans','serif') NOT NULL DEFAULT 'sans',
   `about_title_size` tinyint unsigned NOT NULL DEFAULT 36,

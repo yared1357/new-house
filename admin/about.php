@@ -122,6 +122,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $contentMatches = [];
     $titleLength = preg_match_all('/./us', $title, $titleMatches);
     $contentLength = preg_match_all('/./us', $content, $contentMatches);
+    $content = preg_replace('/(?:\r\n|\r|\n)[ \t]*(?:\r\n|\r|\n)+/', "\n", $content) ?? $content;
     $titleColor = $_POST['about_title_color'] ?? '';
     $contentColor = $_POST['about_content_color'] ?? '';
     $alignment = $_POST['about_alignment'] ?? '';
@@ -143,7 +144,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (!is_string($titleColor) || !preg_match('/^#[0-9a-fA-F]{6}$/', $titleColor)
         || !is_string($contentColor) || !preg_match('/^#[0-9a-fA-F]{6}$/', $contentColor)) {
         $error = 'Choose valid colors for the About title and description.';
-    } elseif (!is_string($alignment) || !in_array($alignment, ['left', 'center', 'right'], true)) {
+    } elseif (!is_string($alignment) || !in_array($alignment, ['left', 'center', 'right', 'justify'], true)) {
         $error = 'Choose a valid text alignment.';
     } elseif (!is_string($titleFont) || !isset($fontOptions[$titleFont])
         || !is_string($contentFont) || !isset($fontOptions[$contentFont])) {
@@ -215,6 +216,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $cardTitle = trim($card['title']);
             $cardContent = trim($card['content']);
+            $cardContent = preg_replace('/(?:\r\n|\r|\n)[ \t]*(?:\r\n|\r|\n)+/', "\n", $cardContent) ?? $cardContent;
             $titleChars = preg_match_all('/./us', $cardTitle, $matches);
             $contentChars = preg_match_all('/./us', $cardContent, $matches);
             if ($cardTitle === '' && $cardContent === '') {
@@ -239,6 +241,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $name = is_string($person['name'] ?? null) ? trim($person['name']) : '';
             $role = is_string($person['title'] ?? null) ? trim($person['title']) : '';
             $bio = is_string($person['bio'] ?? null) ? trim($person['bio']) : '';
+            $bio = preg_replace('/(?:\r\n|\r|\n)[ \t]*(?:\r\n|\r|\n)+/', "\n", $bio) ?? $bio;
             $image = is_string($person['image'] ?? null) ? trim($person['image']) : '';
             $imageSide = is_string($person['image_side'] ?? null) ? $person['image_side'] : 'left';
             if (!in_array($imageSide, ['left', 'right'], true)) {
@@ -483,7 +486,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </label>
                     <label class="block text-sm font-semibold text-slate-700">Text alignment
                         <select name="about_alignment" required class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal">
-                            <?php foreach (['left' => 'Left', 'center' => 'Center', 'right' => 'Right'] as $value => $label): ?>
+                            <?php foreach (['left' => 'Left', 'center' => 'Center', 'right' => 'Right', 'justify' => 'Justify'] as $value => $label): ?>
                                 <option value="<?= $value ?>" <?= $settings['about_alignment'] === $value ? 'selected' : '' ?>><?= $label ?></option>
                             <?php endforeach; ?>
                         </select>

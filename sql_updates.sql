@@ -44,7 +44,10 @@ ALTER TABLE `site_settings`
 ALTER TABLE `site_settings`
   ADD COLUMN IF NOT EXISTS `about_title_color` char(7) NOT NULL DEFAULT '#111827',
   ADD COLUMN IF NOT EXISTS `about_content_color` char(7) NOT NULL DEFAULT '#111827',
-  ADD COLUMN IF NOT EXISTS `about_alignment` enum('left','center','right') NOT NULL DEFAULT 'left';
+  ADD COLUMN IF NOT EXISTS `about_alignment` enum('left','center','right','justify') NOT NULL DEFAULT 'left';
+
+ALTER TABLE `site_settings`
+  MODIFY COLUMN `about_alignment` enum('left','center','right','justify') NOT NULL DEFAULT 'left';
 
 ALTER TABLE `site_settings`
   ADD COLUMN IF NOT EXISTS `about_title_font` enum('outfit','arial','georgia','verdana','mono','sans','serif') NOT NULL DEFAULT 'serif',
@@ -199,3 +202,7 @@ FROM (
 LEFT JOIN `social_links` existing
   ON existing.`platform` = legacy.`platform` AND existing.`url` = legacy.`url`
 WHERE existing.`id` IS NULL;
+
+-- Existing installations need this so new gallery uploads receive distinct IDs.
+ALTER TABLE `property_images`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;

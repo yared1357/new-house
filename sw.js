@@ -1,4 +1,5 @@
-const CACHE_NAME = 'house-pwa-v1';
+const CACHE_NAME = 'house-pwa-v2';
+const APP_BASE_PATH = new URL(self.registration.scope).pathname;
 
 self.addEventListener('install', (event) => {
     event.waitUntil(
@@ -25,12 +26,12 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
         fetch(event.request)
             .then((response) => {
-                if (response.ok && (url.pathname.startsWith('/house/assets/') || url.pathname.endsWith('.php'))) {
+                if (response.ok && (url.pathname.startsWith(`${APP_BASE_PATH}assets/`) || url.pathname.endsWith('.php'))) {
                     const copy = response.clone();
                     caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
                 }
                 return response;
             })
-            .catch(() => caches.match(event.request).then((cached) => cached || caches.match('/house/index.php')))
+            .catch(() => caches.match(event.request).then((cached) => cached || caches.match(`${APP_BASE_PATH}index.php`)))
     );
 });

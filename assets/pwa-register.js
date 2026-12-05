@@ -1,6 +1,9 @@
+const pwaScriptUrl = document.currentScript?.src;
+const appBasePath = pwaScriptUrl ? new URL('../', pwaScriptUrl).pathname : '/';
+
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/house/sw.js', { scope: '/house/' }).catch((error) => {
+        navigator.serviceWorker.register(`${appBasePath}sw.js`, { scope: appBasePath }).catch((error) => {
             console.error('PWA service worker registration failed:', error);
         });
     });
@@ -18,7 +21,7 @@ const refreshPage = (button) => {
     button.disabled = true;
     button.classList.add('animate-spin');
     if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.getRegistration('/house/')
+        navigator.serviceWorker.getRegistration(appBasePath)
             .then((registration) => registration?.update())
             .finally(() => window.location.reload());
     } else {
@@ -32,7 +35,8 @@ const insertRefreshButton = () => {
     const headerActions = document.querySelector('[data-pwa-header-actions]');
     if (document.getElementById(refreshButton.id)) return;
 
-    const isAdminPage = window.location.pathname.startsWith('/house/admin/');
+    const isAdminPage = Boolean(document.querySelector('script[data-pwa-admin]'))
+        || /\/admin\//.test(window.location.pathname);
     if (headerActions && !isAdminPage) {
         headerActions.prepend(refreshButton);
         return;

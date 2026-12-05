@@ -10,8 +10,17 @@ $aboutSettings = $pdo->query(
 )->fetch(PDO::FETCH_ASSOC) ?: [];
 $aboutPrinciples = $pdo->query('SELECT title, content FROM about_info_cards ORDER BY sort_order, id')->fetchAll(PDO::FETCH_ASSOC);
 $aboutLeadership = $pdo->query('SELECT name, title, bio, image_path, image_side FROM about_leadership ORDER BY sort_order, id')->fetchAll(PDO::FETCH_ASSOC);
+foreach ($aboutPrinciples as &$principle) {
+    $principle['content'] = preg_replace('/(?:\r\n|\r|\n)[ \t]*(?:\r\n|\r|\n)+/', "\n", (string) $principle['content']) ?? (string) $principle['content'];
+}
+unset($principle);
+foreach ($aboutLeadership as &$leader) {
+    $leader['bio'] = preg_replace('/(?:\r\n|\r|\n)[ \t]*(?:\r\n|\r|\n)+/', "\n", (string) ($leader['bio'] ?? '')) ?? (string) ($leader['bio'] ?? '');
+}
+unset($leader);
 $aboutTitle = trim((string) ($aboutSettings['about_title'] ?? '')) ?: 'A Better Way to Find Your Next Home';
 $aboutContent = trim((string) ($aboutSettings['about_content'] ?? '')) ?: 'At ' . $siteBranding['site_name'] . ', we help people find a home that fits their needs. Contact our team to learn more about our properties and services.';
+$aboutContent = preg_replace('/(?:\r\n|\r|\n)[ \t]*(?:\r\n|\r|\n)+/', "\n", $aboutContent) ?? $aboutContent;
 $aboutImage = (string) ($aboutSettings['about_image'] ?? 'assets/images/house.jpg');
 $aboutImages = $pdo->query('SELECT image_path FROM about_images ORDER BY sort_order, id')->fetchAll(PDO::FETCH_COLUMN);
 if (!$aboutImages) {
@@ -19,7 +28,7 @@ if (!$aboutImages) {
 }
 $aboutTitleColor = is_string($aboutSettings['about_title_color'] ?? null) && preg_match('/^#[0-9a-fA-F]{6}$/', $aboutSettings['about_title_color']) ? $aboutSettings['about_title_color'] : '#111827';
 $aboutContentColor = is_string($aboutSettings['about_content_color'] ?? null) && preg_match('/^#[0-9a-fA-F]{6}$/', $aboutSettings['about_content_color']) ? $aboutSettings['about_content_color'] : '#111827';
-$aboutAlignment = in_array($aboutSettings['about_alignment'] ?? '', ['left', 'center', 'right'], true) ? $aboutSettings['about_alignment'] : 'left';
+$aboutAlignment = in_array($aboutSettings['about_alignment'] ?? '', ['left', 'center', 'right', 'justify'], true) ? $aboutSettings['about_alignment'] : 'left';
 $aboutFonts = [
     'outfit' => '"Outfit", sans-serif',
     'arial' => 'Arial, sans-serif',
@@ -368,6 +377,13 @@ unset($_SESSION['contact_msg']);
         }
 
         .about-content-collapsed {
+            display: -webkit-box;
+            overflow: hidden;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 8;
+        }
+
+        .leadership-bio-collapsed {
             display: -webkit-box;
             overflow: hidden;
             -webkit-box-orient: vertical;
@@ -825,7 +841,7 @@ unset($_SESSION['contact_msg']);
                             <?= htmlspecialchars($aboutTitle, ENT_QUOTES, 'UTF-8') ?>
                         </h2>
                         <p id="aboutDescription" style="color: <?= htmlspecialchars($aboutContentColor, ENT_QUOTES, 'UTF-8') ?>; font-family: <?= htmlspecialchars($aboutContentFont, ENT_QUOTES, 'UTF-8') ?>; font-size: <?= $aboutContentSize ?>px"
-                            class="about-content-collapsed <?= $aboutContentWeight ?> <?= $aboutContentStyle ?> leading-relaxed whitespace-pre-line text-<?= htmlspecialchars($aboutAlignment, ENT_QUOTES, 'UTF-8') ?>">
+                            class="about-content-collapsed <?= $aboutContentWeight ?> <?= $aboutContentStyle ?> leading-[1.55] whitespace-pre-line text-<?= htmlspecialchars($aboutAlignment, ENT_QUOTES, 'UTF-8') ?>">
                             <?= htmlspecialchars($aboutContent, ENT_QUOTES, 'UTF-8') ?>
                         </p>
                         <button id="aboutReadMore" type="button" aria-controls="aboutDescription" aria-expanded="false"
@@ -854,7 +870,7 @@ unset($_SESSION['contact_msg']);
                         <article style="background-color:var(--site-header-background);border-color:color-mix(in srgb,var(--site-header-text) 20%,transparent)"
                             class="group relative flex min-h-56 w-[88%] shrink-0 snap-start flex-col overflow-hidden rounded-[1.75rem] border p-6 shadow-lg shadow-slate-900/10 transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/15 sm:w-[calc(50%-0.625rem)] sm:p-7 lg:w-[calc(25%-0.9375rem)]">
                             <h3 style="color:var(--site-header-text)" class="mb-3 break-words text-xl font-bold leading-snug"><?= htmlspecialchars((string) $card['title'], ENT_QUOTES, 'UTF-8') ?></h3>
-                            <p style="color:var(--site-header-text)" class="whitespace-pre-line text-sm leading-7"><?= nl2br(htmlspecialchars((string) $card['content'], ENT_QUOTES, 'UTF-8')) ?></p>
+                            <p style="color:var(--site-header-text)" class="whitespace-pre-line text-sm leading-[1.55] text-<?= htmlspecialchars($aboutAlignment, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars((string) $card['content'], ENT_QUOTES, 'UTF-8') ?></p>
                         </article>
                     <?php endforeach; ?>
                     </div>
@@ -881,20 +897,20 @@ unset($_SESSION['contact_msg']);
                     <?php foreach ($aboutLeadership as $person): ?>
                         <?php $imageOnRight = ($person['image_side'] ?? 'left') === 'right'; ?>
                         <article data-leadership-slide class="grid w-full shrink-0 snap-start items-center gap-6 lg:grid-cols-12 lg:gap-10">
-                            <div class="order-1 flex min-h-64 items-center justify-center overflow-hidden rounded-[2rem] lg:col-span-5 lg:min-h-[360px] <?= $imageOnRight ? 'lg:order-2' : 'lg:order-1' ?>">
+                            <div class="order-1 flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-[2rem] bg-slate-100 lg:col-span-5 lg:aspect-square lg:max-h-[420px] <?= $imageOnRight ? 'lg:order-2' : 'lg:order-1' ?>">
                                 <?php if (!empty($person['image_path'])): ?>
                                     <img src="<?= htmlspecialchars((string) $person['image_path'], ENT_QUOTES, 'UTF-8') ?>"
                                         alt="<?= htmlspecialchars((string) ($person['name'] ?: $person['title'] ?: 'Leadership profile'), ENT_QUOTES, 'UTF-8') ?>"
-                                        class="max-h-[420px] w-full rounded-[2rem] object-contain">
+                                        class="h-full w-full object-contain">
                                 <?php else: ?>
-                                    <div class="flex h-64 w-full items-center justify-center rounded-[2rem] bg-white text-brand-600 lg:h-[360px]">
+                                    <div class="flex h-full w-full items-center justify-center bg-white text-brand-600">
                                         <svg class="h-24 w-24" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" d="M20 21a8 8 0 0 0-16 0m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" />
                                         </svg>
                                     </div>
                                 <?php endif; ?>
                             </div>
-                            <div class="order-2 rounded-[2rem] border border-white/80 bg-white/90 p-6 shadow-xl shadow-slate-900/5 backdrop-blur sm:p-8 md:p-10 lg:col-span-7 lg:p-12 <?= $imageOnRight ? 'lg:order-1' : 'lg:order-2' ?>">
+                            <div class="order-2 self-center rounded-[2rem] border border-white/80 bg-white/90 p-6 shadow-xl shadow-slate-900/5 backdrop-blur sm:p-8 md:p-10 lg:col-span-7 lg:p-12 <?= $imageOnRight ? 'lg:order-1' : 'lg:order-2' ?>">
                                 <?php if (trim((string) $person['name']) !== ''): ?>
                                     <h3 class="font-serif text-2xl font-bold leading-tight text-slate-900 sm:text-3xl"><?= htmlspecialchars((string) $person['name'], ENT_QUOTES, 'UTF-8') ?></h3>
                                 <?php endif; ?>
@@ -902,7 +918,11 @@ unset($_SESSION['contact_msg']);
                                     <p class="mt-2 text-sm font-semibold text-slate-500"><?= htmlspecialchars((string) $person['title'], ENT_QUOTES, 'UTF-8') ?></p>
                                 <?php endif; ?>
                                 <?php if (trim((string) ($person['bio'] ?? '')) !== ''): ?>
-                                    <p class="mt-5 whitespace-pre-line text-sm leading-7 text-slate-600 sm:text-base"><?= nl2br(htmlspecialchars((string) $person['bio'], ENT_QUOTES, 'UTF-8')) ?></p>
+                                    <p data-leadership-bio class="leadership-bio-collapsed mt-5 whitespace-pre-line text-sm leading-[1.55] text-<?= htmlspecialchars($aboutAlignment, ENT_QUOTES, 'UTF-8') ?> text-slate-600 sm:text-base"><?= htmlspecialchars((string) $person['bio'], ENT_QUOTES, 'UTF-8') ?></p>
+                                    <template data-leadership-full-bio><?= htmlspecialchars((string) $person['bio'], ENT_QUOTES, 'UTF-8') ?></template>
+                                    <button type="button" data-leadership-read-more aria-expanded="false" class="mt-3 hidden rounded-full border border-sky-200 bg-sky-50 px-4 py-2 text-sm font-bold text-sky-800 transition hover:bg-sky-100 focus:outline-none focus:ring-4 focus:ring-sky-100" aria-haspopup="dialog" aria-controls="leadershipBioDialog">
+                                        Read more
+                                    </button>
                                 <?php endif; ?>
                             </div>
                         </article>
@@ -912,6 +932,23 @@ unset($_SESSION['contact_msg']);
             <?php endif; ?>
         </div>
     </section>
+
+    <dialog id="leadershipBioDialog" aria-labelledby="leadershipBioDialogTitle" class="m-auto max-h-[92vh] w-[calc(100%-2rem)] max-w-5xl overflow-y-auto rounded-[2rem] bg-white p-0 shadow-2xl backdrop:bg-slate-950/70 backdrop:backdrop-blur-sm">
+        <div class="relative flex flex-col gap-6 p-5 sm:p-8 lg:p-10">
+            <button type="button" data-close-leadership-dialog aria-label="Close leadership profile" class="absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-sky-100">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m6 6 12 12M18 6 6 18" /></svg>
+            </button>
+            <img id="leadershipBioDialogImage" alt="" class="hidden max-h-[48vh] w-full rounded-3xl bg-slate-100 object-contain">
+            <div class="min-w-0 pt-10">
+                <h2 id="leadershipBioDialogTitle" class="font-serif text-2xl font-bold leading-tight text-slate-900 sm:text-3xl"></h2>
+                <p id="leadershipBioDialogRole" class="mt-2 text-sm font-semibold text-slate-500"></p>
+                <p id="leadershipBioDialogContent" class="mt-5 whitespace-pre-line text-sm leading-[1.55] text-<?= htmlspecialchars($aboutAlignment, ENT_QUOTES, 'UTF-8') ?> text-slate-600 sm:text-base"></p>
+                <div class="mt-7 flex justify-end">
+                    <button type="button" data-close-leadership-dialog class="inline-flex items-center justify-center rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white transition hover:bg-slate-700 focus:outline-none focus:ring-4 focus:ring-slate-300">Close</button>
+                </div>
+            </div>
+        </div>
+    </dialog>
 
     <dialog id="aboutReadMoreDialog" aria-labelledby="aboutDialogTitle" class="m-auto max-h-[92vh] w-[calc(100%-2rem)] max-w-5xl overflow-hidden rounded-[2rem] bg-transparent p-0 shadow-2xl backdrop:bg-slate-950/70 backdrop:backdrop-blur-sm lg:w-[80vw] lg:max-w-none">
         <div class="relative grid max-h-[92vh] overflow-y-auto rounded-[2rem] bg-white">
@@ -944,7 +981,7 @@ unset($_SESSION['contact_msg']);
                 <h2 id="aboutDialogTitle" style="color: <?= htmlspecialchars($aboutTitleColor, ENT_QUOTES, 'UTF-8') ?>; font-family: <?= htmlspecialchars($aboutTitleFont, ENT_QUOTES, 'UTF-8') ?>; font-size: clamp(24px, 3vw, <?= $aboutTitleSize ?>px)" class="<?= $aboutTitleWeight ?> <?= $aboutTitleStyle ?> mb-4 break-words leading-tight tracking-tight">
                     <?= htmlspecialchars($aboutTitle, ENT_QUOTES, 'UTF-8') ?>
                 </h2>
-                <div style="color: <?= htmlspecialchars($aboutContentColor, ENT_QUOTES, 'UTF-8') ?>; font-family: <?= htmlspecialchars($aboutContentFont, ENT_QUOTES, 'UTF-8') ?>; font-size: <?= $aboutContentSize ?>px" class="<?= $aboutContentWeight ?> <?= $aboutContentStyle ?> whitespace-pre-line leading-relaxed">
+                <div style="color: <?= htmlspecialchars($aboutContentColor, ENT_QUOTES, 'UTF-8') ?>; font-family: <?= htmlspecialchars($aboutContentFont, ENT_QUOTES, 'UTF-8') ?>; font-size: <?= $aboutContentSize ?>px" class="<?= $aboutContentWeight ?> <?= $aboutContentStyle ?> whitespace-pre-line leading-[1.55] text-<?= htmlspecialchars($aboutAlignment, ENT_QUOTES, 'UTF-8') ?>">
                     <?= htmlspecialchars($aboutContent, ENT_QUOTES, 'UTF-8') ?>
                 </div>
                 <button type="button" data-close-about-dialog class="mt-8 inline-flex items-center justify-center rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white transition hover:bg-slate-700 focus:outline-none focus:ring-4 focus:ring-slate-300">
@@ -1090,7 +1127,7 @@ unset($_SESSION['contact_msg']);
 
                             <div class="space-y-2">
                                 <label class="pl-1 text-xs font-semibold tracking-wide text-slate-700">Email
-                                    Address</label>
+                                    Address <span class="font-normal text-slate-500">(Optional)</span></label>
                                 <input type="email" name="email" placeholder="john@example.com"
                                     class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-cyan-600 focus:bg-white focus:ring-4 focus:ring-cyan-600/10">
                             </div>
@@ -1408,6 +1445,51 @@ unset($_SESSION['contact_msg']);
             window.addEventListener('resize', updateLeadershipControls);
             updateLeadershipControls();
         }
+
+        const leadershipBioDialog = document.getElementById('leadershipBioDialog');
+        const leadershipBioDialogTitle = document.getElementById('leadershipBioDialogTitle');
+        const leadershipBioDialogRole = document.getElementById('leadershipBioDialogRole');
+        const leadershipBioDialogContent = document.getElementById('leadershipBioDialogContent');
+        const leadershipBioDialogImage = document.getElementById('leadershipBioDialogImage');
+        const leadershipReadMoreButtons = [...document.querySelectorAll('[data-leadership-read-more]')];
+        const updateLeadershipReadMore = () => {
+            document.querySelectorAll('[data-leadership-bio]').forEach((bio) => {
+                const button = bio.parentElement?.querySelector('[data-leadership-read-more]');
+                if (button) button.classList.toggle('hidden', bio.scrollHeight <= bio.clientHeight + 1);
+            });
+        };
+        leadershipReadMoreButtons.forEach((button) => {
+            button.addEventListener('click', () => {
+                if (!(leadershipBioDialog instanceof HTMLDialogElement)
+                    || !leadershipBioDialogTitle
+                    || !leadershipBioDialogRole
+                    || !leadershipBioDialogContent
+                    || !leadershipBioDialogImage) return;
+                const slide = button.closest('[data-leadership-slide]');
+                const fullBio = slide?.querySelector('[data-leadership-full-bio]');
+                const image = slide?.querySelector('img');
+                leadershipBioDialogTitle.textContent = slide?.querySelector('h3')?.textContent?.trim() || 'Leadership profile';
+                leadershipBioDialogRole.textContent = slide?.querySelector('h3 + p')?.textContent?.trim() || '';
+                leadershipBioDialogRole.classList.toggle('hidden', leadershipBioDialogRole.textContent === '');
+                leadershipBioDialogContent.textContent = fullBio?.content.textContent?.trim() || '';
+                leadershipBioDialogImage.src = image?.src || '';
+                leadershipBioDialogImage.alt = image?.alt || '';
+                leadershipBioDialogImage.classList.toggle('hidden', !image);
+                button.setAttribute('aria-expanded', 'true');
+                leadershipBioDialog.showModal();
+            });
+        });
+        leadershipBioDialog?.addEventListener('close', () => {
+            leadershipReadMoreButtons.forEach((button) => button.setAttribute('aria-expanded', 'false'));
+        });
+        document.querySelectorAll('[data-close-leadership-dialog]').forEach((button) => {
+            button.addEventListener('click', () => leadershipBioDialog?.close());
+        });
+        leadershipBioDialog?.addEventListener('click', (event) => {
+            if (event.target === leadershipBioDialog) leadershipBioDialog.close();
+        });
+        window.addEventListener('resize', updateLeadershipReadMore);
+        updateLeadershipReadMore();
 
         // Sticky Header Shadow on Scroll
         window.addEventListener('scroll', function () {

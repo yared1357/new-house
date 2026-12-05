@@ -27,7 +27,7 @@
     </div>
 </dialog>
 
-<script src="../assets/pwa-register.js" defer></script>
+<script src="../assets/pwa-register.js?v=20261205-2" data-pwa-admin defer></script>
 <script>
     (() => {
         const dialog = document.getElementById('adminConfirmDialog');

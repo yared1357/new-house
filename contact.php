@@ -248,7 +248,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 focus:ring-2 focus:ring-brand-500 outline-none transition-all placeholder:text-gray-300">
                         </div>
                         <div class="space-y-2">
-                            <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest">Email Address
+                            <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest">Email Address <span class="font-medium normal-case tracking-normal text-gray-400">(Optional)</span>
                             </label>
                             <input type="email" name="email" placeholder="email@example.com"
                                 class="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 focus:ring-2 focus:ring-brand-500 outline-none transition-all placeholder:text-gray-300">
