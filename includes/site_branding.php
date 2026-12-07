@@ -141,6 +141,28 @@ function render_site_branding_styles(array $settings): void
             outline: 2px solid currentColor;
             outline-offset: 2px;
         }
+        .site-property-search {
+            background-color: var(--site-header-background) !important;
+            border-color: color-mix(in srgb, var(--site-header-text) 24%, var(--site-header-background)) !important;
+            color: var(--site-header-text) !important;
+        }
+        .site-property-search .site-property-search-filter {
+            background-color: color-mix(in srgb, var(--site-header-text) 8%, var(--site-header-background)) !important;
+            border-color: color-mix(in srgb, var(--site-header-text) 28%, var(--site-header-background)) !important;
+        }
+        .site-property-search select {
+            color: var(--site-header-text) !important;
+        }
+        .site-property-search select option {
+            background-color: var(--site-header-background);
+            color: var(--site-header-text);
+        }
+        .site-property-search .site-property-search-arrow {
+            color: var(--site-header-text) !important;
+        }
+        .site-property-search .site-property-search-filter:focus-within {
+            border-color: var(--site-header-text) !important;
+        }
         .site-public-header a.site-header-phone {
             border-color: color-mix(in srgb, var(--site-header-text) 24%, transparent) !important;
             background-color: color-mix(in srgb, var(--site-header-text) 10%, transparent) !important;
@@ -165,8 +187,24 @@ function render_site_branding_styles(array $settings): void
         .site-public-header button.site-header-phone svg {
             color: var(--site-header-text) !important;
         }
+        .site-public-header .site-header-phone-menu {
+            background-color: var(--site-header-background);
+            border-color: color-mix(in srgb, var(--site-header-text) 24%, var(--site-header-background));
+            color: var(--site-header-text);
+        }
+        .site-public-header .site-header-phone-menu a {
+            color: var(--site-header-text) !important;
+        }
+        .site-public-header .site-header-phone-menu a:hover,
+        .site-public-header .site-header-phone-menu a:focus-visible {
+            background-color: color-mix(in srgb, var(--site-header-text) 12%, var(--site-header-background));
+        }
         @supports not (background-color: color-mix(in srgb, black, transparent)) {
             .site-public-header a.site-header-phone {
+                border-color: var(--site-header-text) !important;
+                background-color: transparent !important;
+            }
+            .site-public-header button.site-header-phone {
                 border-color: var(--site-header-text) !important;
                 background-color: transparent !important;
             }

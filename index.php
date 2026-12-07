@@ -443,14 +443,34 @@ unset($_SESSION['contact_msg']);
 
                 <!-- Public navigation action -->
                 <div class="flex items-center space-x-4" data-pwa-header-actions>
-                    <?php if ($companyPhone !== ''): ?>
-                        <a href="tel:<?= htmlspecialchars(preg_replace('/[^0-9+]/', '', $companyPhone), ENT_QUOTES, 'UTF-8') ?>"
-                            class="site-header-phone flex h-10 w-10 items-center justify-center rounded-full border shadow-sm transition focus:outline-none focus:ring-4 focus:ring-current/20"
-                            aria-label="Call <?= htmlspecialchars($companyPhone, ENT_QUOTES, 'UTF-8') ?>" title="Call us">
-                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 5.75A2.75 2.75 0 0 1 5.75 3h2.1a1 1 0 0 1 .97.76l1.05 4.18a1 1 0 0 1-.5 1.12l-1.53.92a11.05 11.05 0 0 0 6.18 6.18l.92-1.53a1 1 0 0 1 1.12-.5l4.18 1.05a1 1 0 0 1 .76.97v2.1A2.75 2.75 0 0 1 18.25 21h-.5C10.16 21 3 13.84 3 5.75z" />
-                            </svg>
-                        </a>
+                    <?php if ($siteBranding['phone_numbers']): ?>
+                        <div class="relative">
+                            <button type="button" id="headerPhoneMenuButton"
+                                class="site-header-phone flex h-10 w-10 items-center justify-center rounded-full border shadow-sm transition focus:outline-none focus:ring-4 focus:ring-current/20"
+                                aria-label="Choose a phone number to call"
+                                aria-expanded="false" aria-controls="headerPhoneMenu" title="Call us">
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 5.75A2.75 2.75 0 0 1 5.75 3h2.1a1 1 0 0 1 .97.76l1.05 4.18a1 1 0 0 1-.5 1.12l-1.53.92a11.05 11.05 0 0 0 6.18 6.18l.92-1.53a1 1 0 0 1 1.12-.5l4.18 1.05a1 1 0 0 1 .76.97v2.1A2.75 2.75 0 0 1 18.25 21h-.5C10.16 21 3 13.84 3 5.75z" />
+                                </svg>
+                            </button>
+                            <nav id="headerPhoneMenu" class="site-header-phone-menu absolute right-0 top-full z-50 mt-3 hidden min-w-56 overflow-hidden rounded-xl border shadow-xl"
+                                aria-label="Configured phone numbers">
+                                <ul class="divide-y divide-white/10">
+                                    <?php foreach ($siteBranding['phone_numbers'] as $contactPhone): ?>
+                                        <?php $dialablePhone = preg_replace('/[^0-9+]/', '', $contactPhone['phone']); ?>
+                                        <li>
+                                            <a href="tel:<?= htmlspecialchars($dialablePhone, ENT_QUOTES, 'UTF-8') ?>"
+                                                class="block px-4 py-3 transition-colors">
+                                                <?php if (trim($contactPhone['label']) !== ''): ?>
+                                                    <span class="block text-xs font-semibold opacity-75"><?= htmlspecialchars($contactPhone['label'], ENT_QUOTES, 'UTF-8') ?></span>
+                                                <?php endif; ?>
+                                                <span class="block font-medium"><?= htmlspecialchars($contactPhone['phone'], ENT_QUOTES, 'UTF-8') ?></span>
+                                            </a>
+                                        </li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            </nav>
+                        </div>
                     <?php endif; ?>
                 </div>
             </div>
@@ -515,7 +535,7 @@ unset($_SESSION['contact_msg']);
     <!-- Dynamic Search Section -->
     <section class="relative z-30 -mt-10 px-4">
         <div class="max-w-[95%] mx-auto">
-            <div class="bg-white/95 backdrop-blur-xl rounded-[2.5rem] shadow-2xl p-3 md:p-6 border border-white/20">
+            <div class="site-property-search rounded-[2.5rem] backdrop-blur-xl shadow-2xl p-3 md:p-6 border">
                 <?php
                 // Fetch dynamic filter options from DB
                 $locations = $pdo->query("SELECT DISTINCT location FROM properties ORDER BY location ASC")->fetchAll(PDO::FETCH_COLUMN);
@@ -531,9 +551,9 @@ unset($_SESSION['contact_msg']);
                     <div class="grid grid-cols-6 lg:grid-cols-4 gap-2 md:gap-3">
                         <!-- Location -->
                         <div
-                            class="col-span-3 lg:col-span-1 relative group bg-gray-50 rounded-2xl border border-gray-100 hover:border-brand-200 transition-all">
+                            class="site-property-search-filter col-span-3 lg:col-span-1 relative group rounded-2xl border transition-all">
                             <select name="location" onchange="this.form.submit()"
-                                class="w-full bg-transparent border-none text-gray-900 text-[12px] md:text-[13px] font-bold focus:ring-0 cursor-pointer appearance-none px-4 py-2 md:py-3 pr-8 truncate">
+                                class="w-full bg-transparent border-none text-[12px] md:text-[13px] font-bold focus:ring-0 cursor-pointer appearance-none px-4 py-2 md:py-3 pr-8 truncate">
                                 <option value="">Locations</option>
                                 <?php foreach ($locations as $loc): ?>
                                     <option value="<?= htmlspecialchars($loc) ?>" <?= ($_GET['location'] ?? '') == $loc ? 'selected' : '' ?>>
@@ -542,7 +562,7 @@ unset($_SESSION['contact_msg']);
                                 <?php endforeach; ?>
                             </select>
                             <div
-                                class="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none text-gray-400 group-hover:text-brand-500 transition-colors">
+                                class="site-property-search-arrow absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none transition-colors">
                                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                         d="M19 9l-7 7-7-7" />
@@ -552,9 +572,9 @@ unset($_SESSION['contact_msg']);
 
                         <!-- Category -->
                         <div
-                            class="col-span-3 lg:col-span-1 relative group bg-gray-50 rounded-2xl border border-gray-100 hover:border-brand-200 transition-all">
+                            class="site-property-search-filter col-span-3 lg:col-span-1 relative group rounded-2xl border transition-all">
                             <select name="category" onchange="this.form.submit()"
-                                class="w-full bg-transparent border-none text-gray-900 text-[12px] md:text-[13px] font-bold focus:ring-0 cursor-pointer appearance-none px-4 py-2 md:py-3 pr-8 truncate">
+                                class="w-full bg-transparent border-none text-[12px] md:text-[13px] font-bold focus:ring-0 cursor-pointer appearance-none px-4 py-2 md:py-3 pr-8 truncate">
                                 <option value="">Category</option>
                                 <?php foreach ($categories as $cat): ?>
                                     <option value="<?= htmlspecialchars($cat) ?>" <?= ($_GET['category'] ?? '') == $cat ? 'selected' : '' ?>>
@@ -563,7 +583,7 @@ unset($_SESSION['contact_msg']);
                                 <?php endforeach; ?>
                             </select>
                             <div
-                                class="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none text-gray-400 group-hover:text-brand-500 transition-colors">
+                                class="site-property-search-arrow absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none transition-colors">
                                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                         d="M19 9l-7 7-7-7" />
@@ -573,9 +593,9 @@ unset($_SESSION['contact_msg']);
 
                         <!-- Style -->
                         <div
-                            class="col-span-2 lg:col-span-1 relative group bg-gray-50 rounded-2xl border border-gray-100 hover:border-brand-200 transition-all">
+                            class="site-property-search-filter col-span-2 lg:col-span-1 relative group rounded-2xl border transition-all">
                             <select name="property_type" onchange="this.form.submit()"
-                                class="w-full bg-transparent border-none text-gray-900 text-[12px] md:text-[13px] font-bold focus:ring-0 cursor-pointer appearance-none px-4 py-2 md:py-3 pr-8 truncate">
+                                class="w-full bg-transparent border-none text-[12px] md:text-[13px] font-bold focus:ring-0 cursor-pointer appearance-none px-4 py-2 md:py-3 pr-8 truncate">
                                 <option value="">Style</option>
                                 <?php foreach ($styles as $style): ?>
                                     <option value="<?= htmlspecialchars($style) ?>" <?= ($_GET['property_type'] ?? '') == $style ? 'selected' : '' ?>>
@@ -584,7 +604,7 @@ unset($_SESSION['contact_msg']);
                                 <?php endforeach; ?>
                             </select>
                             <div
-                                class="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none text-gray-400 group-hover:text-brand-500 transition-colors">
+                                class="site-property-search-arrow absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none transition-colors">
                                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                         d="M19 9l-7 7-7-7" />
@@ -594,9 +614,9 @@ unset($_SESSION['contact_msg']);
 
                         <!-- Status -->
                         <div
-                            class="col-span-2 lg:col-span-1 relative group bg-gray-50 rounded-2xl border border-gray-100 hover:border-brand-200 transition-all">
+                            class="site-property-search-filter col-span-2 lg:col-span-1 relative group rounded-2xl border transition-all">
                             <select name="status" onchange="this.form.submit()"
-                                class="w-full bg-transparent border-none text-gray-900 text-[12px] md:text-[13px] font-bold focus:ring-0 cursor-pointer appearance-none px-4 py-2 md:py-3 pr-8 truncate">
+                                class="w-full bg-transparent border-none text-[12px] md:text-[13px] font-bold focus:ring-0 cursor-pointer appearance-none px-4 py-2 md:py-3 pr-8 truncate">
                                 <option value="">Status</option>
                                 <option value="For Sale" <?= ($_GET['status'] ?? '') == 'For Sale' ? 'selected' : '' ?>>For
                                     Sale</option>
@@ -604,7 +624,7 @@ unset($_SESSION['contact_msg']);
                                     Rent</option>
                             </select>
                             <div
-                                class="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none text-gray-400 group-hover:text-brand-500 transition-colors">
+                                class="site-property-search-arrow absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none transition-colors">
                                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                         d="M19 9l-7 7-7-7" />
@@ -1569,6 +1589,34 @@ unset($_SESSION['contact_msg']);
                  `;
             }
         });
+    </script>
+    <script>
+        (() => {
+            const button = document.getElementById('headerPhoneMenuButton');
+            const menu = document.getElementById('headerPhoneMenu');
+            if (!button || !menu) return;
+
+            const closeMenu = () => {
+                menu.classList.add('hidden');
+                button.setAttribute('aria-expanded', 'false');
+            };
+            const toggleMenu = () => {
+                const isOpen = button.getAttribute('aria-expanded') === 'true';
+                menu.classList.toggle('hidden', isOpen);
+                button.setAttribute('aria-expanded', String(!isOpen));
+            };
+
+            button.addEventListener('click', toggleMenu);
+            document.addEventListener('click', event => {
+                if (!button.contains(event.target) && !menu.contains(event.target)) closeMenu();
+            });
+            document.addEventListener('keydown', event => {
+                if (event.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') {
+                    closeMenu();
+                    button.focus();
+                }
+            });
+        })();
     </script>
     <script>
         (() => {
