@@ -12,6 +12,10 @@ if (empty($_SESSION['admin_csrf_token'])) {
 
 $error = '';
 $showCreateForm = false;
+$formId = 0;
+$fullnameInput = '';
+$phoneInput = '';
+$emailInput = '';
 $temporaryPassword = $_SESSION['admin_temporary_password'] ?? '';
 $temporaryPasswordAdmin = $_SESSION['admin_temporary_password_admin'] ?? null;
 unset($_SESSION['admin_temporary_password']);
@@ -28,16 +32,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($action === 'create') {
             $showCreateForm = true;
-            $fullnameInput = $_POST['fullname'] ?? '';
-            $phoneInput = $_POST['phone'] ?? '';
-            $emailInput = $_POST['email'] ?? '';
-            $passwordInput = $_POST['password'] ?? '';
-            $confirmPasswordInput = $_POST['confirm_password'] ?? '';
-            $fullname = is_string($fullnameInput) ? trim($fullnameInput) : '';
-            $phone = is_string($phoneInput) ? preg_replace('/[\s().-]/', '', trim($phoneInput)) : '';
-            $email = is_string($emailInput) ? trim($emailInput) : '';
-            $password = is_string($passwordInput) ? $passwordInput : '';
-            $confirmPassword = is_string($confirmPasswordInput) ? $confirmPasswordInput : '';
+            $fullnameInput = is_string($_POST['fullname'] ?? null) ? trim($_POST['fullname']) : '';
+            $phoneInput = is_string($_POST['phone'] ?? null) ? trim($_POST['phone']) : '';
+            $emailInput = is_string($_POST['email'] ?? null) ? trim($_POST['email']) : '';
+            $passwordInput = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
+            $confirmPasswordInput = is_string($_POST['confirm_password'] ?? null) ? $_POST['confirm_password'] : '';
+            $fullname = $fullnameInput;
+            $phone = preg_replace('/[\s().-]/', '', $phoneInput);
+            $email = $emailInput;
+            $password = $passwordInput;
+            $confirmPassword = $confirmPasswordInput;
 
             if ($fullname === '' || strlen($fullname) > 100) {
                 $error = 'Enter a full name of 1 to 100 characters.';
@@ -73,6 +77,59 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     if ($error === '') {
                         header('Location: manage_admins.php?msg=created');
                         exit();
+                    }
+                }
+            }
+        } elseif ($action === 'update') {
+            $showCreateForm = true;
+            $formId = $targetId && $targetId > 0 ? $targetId : 0;
+            $fullnameInput = is_string($_POST['fullname'] ?? null) ? trim($_POST['fullname']) : '';
+            $phoneInput = is_string($_POST['phone'] ?? null)
+                ? preg_replace('/[\s().-]/', '', trim($_POST['phone']))
+                : '';
+            $emailInput = is_string($_POST['email'] ?? null) ? trim($_POST['email']) : '';
+            $targetStmt = $formId
+                ? $pdo->prepare("SELECT id FROM admins WHERE id = ? AND role = 'admin'")
+                : null;
+            if (!$formId || !$targetStmt) {
+                $error = 'Choose a valid admin account to update.';
+            } else {
+                $targetStmt->execute([$formId]);
+                if (!$targetStmt->fetch()) {
+                    $error = 'That admin account could not be found or cannot be managed.';
+                } elseif ($fullnameInput === '' || strlen($fullnameInput) > 100) {
+                    $error = 'Enter a full name of 1 to 100 characters.';
+                } elseif (!preg_match('/^\+?[0-9]{7,20}$/', $phoneInput)) {
+                    $error = 'Enter a valid phone number.';
+                } elseif ($emailInput !== '' && (strlen($emailInput) > 100 || !filter_var($emailInput, FILTER_VALIDATE_EMAIL))) {
+                    $error = 'Enter a valid email address or leave it blank.';
+                } else {
+                    $duplicateStmt = $pdo->prepare('SELECT id FROM admins WHERE phone = ? AND id <> ? LIMIT 1');
+                    $duplicateStmt->execute([$phoneInput, $formId]);
+                    if ($duplicateStmt->fetch()) {
+                        $error = 'That phone number is already assigned to another admin.';
+                    } else {
+                        $updateStmt = $pdo->prepare(
+                            "UPDATE admins SET fullname = ?, phone = ?, username = ?, email = ? WHERE id = ? AND role = 'admin'"
+                        );
+                        try {
+                            $updateStmt->execute([
+                                $fullnameInput,
+                                $phoneInput,
+                                $phoneInput,
+                                $emailInput !== '' ? $emailInput : null,
+                                $formId,
+                            ]);
+                            header('Location: manage_admins.php?msg=admin_updated');
+                            exit();
+                        } catch (PDOException $e) {
+                            if ($e->getCode() === '23000') {
+                                $error = 'That phone number or login number is already in use.';
+                            } else {
+                                error_log('Admin account update failed: ' . $e->getMessage());
+                                $error = 'Could not update the admin account. Please try again.';
+                            }
+                        }
                     }
                 }
             }
@@ -117,6 +174,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['edit'])) {
+    $editId = filter_var($_GET['edit'], FILTER_VALIDATE_INT);
+    if (!$editId || $editId < 1) {
+        $error = 'Choose a valid admin account to edit.';
+    } else {
+        $editStmt = $pdo->prepare("SELECT id, fullname, phone, email FROM admins WHERE id = ? AND role = 'admin'");
+        $editStmt->execute([$editId]);
+        $editingAdmin = $editStmt->fetch();
+        if (!$editingAdmin) {
+            $error = 'That admin account could not be found or cannot be managed.';
+        } else {
+            $showCreateForm = true;
+            $formId = (int) $editingAdmin['id'];
+            $fullnameInput = (string) ($editingAdmin['fullname'] ?? '');
+            $phoneInput = (string) ($editingAdmin['phone'] ?? '');
+            $emailInput = (string) ($editingAdmin['email'] ?? '');
+        }
+    }
+}
+
 $admins = $pdo->query(
     "SELECT id, username, fullname, phone, email, role, is_active
      FROM admins
@@ -137,7 +214,7 @@ $admins = $pdo->query(
     </style>
 </head>
 
-<body class="bg-slate-50 flex min-h-screen">
+<body class="bg-slate-50 flex min-h-screen overflow-x-hidden">
     <?php include 'includes/sidebar.php'; ?>
     <main class="flex min-h-screen min-w-0 flex-1 flex-col md:ml-64 pt-20 md:pt-0">
         <header class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 bg-white px-5 py-5 md:px-8">
@@ -160,6 +237,7 @@ $admins = $pdo->query(
                 $message = [
                     'created' => 'Admin account created. On first login, the admin must replace the initial password with a new one.',
                     'updated' => 'Admin account status updated.',
+                    'admin_updated' => 'Admin account updated.',
                     'deleted' => 'Admin account deleted.',
                     'password_reset' => 'Password reset. Share the temporary password securely.',
                 ][$_GET['msg']] ?? '';
@@ -195,20 +273,22 @@ $admins = $pdo->query(
 
             <section id="createAdminPanel" class="rounded-2xl border border-slate-200 bg-white p-5 md:p-7<?= $showCreateForm ? '' : ' hidden' ?>">
                 <div class="mb-5">
-                    <h2 class="text-lg font-bold text-slate-900">Create Admin</h2>
+                    <h2 class="text-lg font-bold text-slate-900"><?= $formId ? 'Edit Admin' : 'Create Admin' ?></h2>
                 </div>
                 <form id="createAdminForm" method="post" class="grid gap-4 sm:grid-cols-2">
                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['admin_csrf_token']) ?>">
-                    <input type="hidden" name="action" value="create">
+                    <input type="hidden" name="action" value="<?= $formId ? 'update' : 'create' ?>">
+                    <?php if ($formId): ?><input type="hidden" name="admin_id" value="<?= $formId ?>"><?php endif; ?>
                     <label class="text-sm font-semibold text-slate-700">Full name
-                        <input name="fullname" maxlength="100" required class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal" autocomplete="name" value="<?= htmlspecialchars(is_string($_POST['fullname'] ?? null) ? $_POST['fullname'] : '') ?>">
+                        <input name="fullname" maxlength="100" required class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal" autocomplete="name" value="<?= htmlspecialchars($fullnameInput, ENT_QUOTES, 'UTF-8') ?>">
                     </label>
                     <label class="text-sm font-semibold text-slate-700">Phone number
-                        <input name="phone" type="tel" maxlength="50" required class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal" autocomplete="tel" value="<?= htmlspecialchars(is_string($_POST['phone'] ?? null) ? $_POST['phone'] : '') ?>">
+                        <input name="phone" type="tel" maxlength="50" required class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal" autocomplete="tel" value="<?= htmlspecialchars($phoneInput, ENT_QUOTES, 'UTF-8') ?>">
                     </label>
                     <label class="text-sm font-semibold text-slate-700">Email <span class="font-normal text-slate-400">(optional)</span>
-                        <input name="email" type="email" maxlength="100" class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal" autocomplete="email" value="<?= htmlspecialchars(is_string($_POST['email'] ?? null) ? $_POST['email'] : '') ?>">
+                        <input name="email" type="email" maxlength="100" class="mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 font-normal" autocomplete="email" value="<?= htmlspecialchars($emailInput, ENT_QUOTES, 'UTF-8') ?>">
                     </label>
+                    <?php if (!$formId): ?>
                     <label class="text-sm font-semibold text-slate-700">Password <span class="font-normal text-slate-400">(minimum 4 characters)</span>
                         <div class="relative mt-1">
                             <input id="createAdminPassword" name="password" type="password" minlength="4" maxlength="255" required class="block w-full rounded-xl border border-slate-300 px-4 py-3 pr-24 font-normal" autocomplete="new-password">
@@ -232,8 +312,9 @@ $admins = $pdo->query(
                             </button>
                         </div>
                     </label>
+                    <?php endif; ?>
                     <div class="flex items-end">
-                        <button type="submit" class="rounded-xl bg-blue-600 px-5 py-3 font-bold text-white hover:bg-blue-700">Create Admin</button>
+                        <button type="submit" class="rounded-xl bg-blue-600 px-5 py-3 font-bold text-white hover:bg-blue-700"><?= $formId ? 'Save changes' : 'Create Admin' ?></button>
                         <button type="button" id="cancelCreateAdminForm" class="rounded-xl border border-slate-300 px-5 py-3 font-semibold text-slate-600 transition hover:bg-slate-50">Cancel</button>
                     </div>
                 </form>
@@ -248,7 +329,7 @@ $admins = $pdo->query(
                         class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm sm:max-w-sm focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10">
                 </div>
                 <div class="overflow-x-auto">
-                    <table id="adminAccountsTable" class="w-full min-w-[700px] text-left text-sm">
+                    <table id="adminAccountsTable" class="w-full min-w-[850px] text-left text-sm">
                         <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                             <?php
                             $adminSearchText = implode(' ', array_filter([
@@ -260,45 +341,63 @@ $admins = $pdo->query(
                             ]));
                             ?>
                             <tr data-admin-search="<?= htmlspecialchars($adminSearchText, ENT_QUOTES, 'UTF-8') ?>">
-                                <th class="px-5 py-3">Admin</th>
-                                <th class="px-5 py-3">Phone</th>
-                                <th class="px-5 py-3">Role</th>
-                                <th class="px-5 py-3">Status</th>
-                                <th class="px-5 py-3 text-right">Actions</th>
+                                <th class="whitespace-nowrap px-5 py-3">Admin</th>
+                                <th class="whitespace-nowrap px-5 py-3">Phone</th>
+                                <th class="whitespace-nowrap px-5 py-3">Role</th>
+                                <th class="whitespace-nowrap px-5 py-3">Status</th>
+                                <th class="whitespace-nowrap px-5 py-3 text-right">Actions</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
                             <?php foreach ($admins as $admin): ?>
                                 <tr>
-                                    <td class="px-5 py-4">
+                                    <td class="whitespace-nowrap px-5 py-4">
                                         <div class="font-semibold text-slate-900"><?= htmlspecialchars($admin['fullname'] ?: $admin['phone']) ?></div>
                                         <?php if (!empty($admin['email'])): ?>
                                             <div class="text-xs text-slate-500"><?= htmlspecialchars($admin['email']) ?></div>
                                         <?php endif; ?>
                                     </td>
-                                    <td class="px-5 py-4"><?= htmlspecialchars($admin['phone'] ?? '') ?></td>
-                                    <td class="px-5 py-4"><?= $admin['role'] === 'super_admin' ? 'Super Admin' : 'Admin' ?></td>
-                                    <td class="px-5 py-4"><?= (int) $admin['is_active'] ? 'Active' : 'Inactive' ?></td>
-                                    <td class="px-5 py-4">
+                                    <td class="whitespace-nowrap px-5 py-4"><?= htmlspecialchars($admin['phone'] ?? '') ?></td>
+                                    <td class="whitespace-nowrap px-5 py-4"><?= $admin['role'] === 'super_admin' ? 'Super Admin' : 'Admin' ?></td>
+                                    <td class="whitespace-nowrap px-5 py-4"><?= (int) $admin['is_active'] ? 'Active' : 'Inactive' ?></td>
+                                    <td class="whitespace-nowrap px-5 py-4">
                                         <?php if ($admin['role'] === 'admin'): ?>
-                                            <div class="flex flex-wrap justify-end gap-2">
+                                            <div class="flex flex-nowrap justify-end gap-2">
+                                                <a href="manage_admins.php?edit=<?= (int) $admin['id'] ?>"
+                                                    aria-label="Edit admin" title="Edit admin"
+                                                    class="rounded-lg bg-blue-50 p-2 text-blue-700 hover:bg-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m16.862 4.487 2.651 2.651M4 20l4.7-1.045a2 2 0 00.97-.54L19.5 8.586a2.121 2.121 0 00-3-3L6.67 15.414a2 2 0 00-.54.97L5.085 21H4v-1z" />
+                                                    </svg>
+                                                </a>
                                                 <form method="post" data-confirm-message="<?= (int) $admin['is_active'] ? 'Deactivate this admin account? They will no longer be able to sign in.' : 'Activate this admin account?' ?>">
                                                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['admin_csrf_token']) ?>">
                                                     <input type="hidden" name="admin_id" value="<?= (int) $admin['id'] ?>">
                                                     <input type="hidden" name="action" value="toggle">
-                                                    <button class="rounded-lg bg-slate-100 px-3 py-2 font-semibold text-slate-700 hover:bg-slate-200"><?= (int) $admin['is_active'] ? 'Deactivate' : 'Activate' ?></button>
+                                                                                    <button type="submit"
+                                                                                        aria-label="<?= (int) $admin['is_active'] ? 'Deactivate admin' : 'Activate admin' ?>"
+                                                                                        title="<?= (int) $admin['is_active'] ? 'Deactivate admin' : 'Activate admin' ?>"
+                                                                                        class="rounded-lg bg-slate-100 p-2 text-slate-700 hover:bg-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-400">
+                                                                                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v9m6.36-6.36a9 9 0 11-12.72 0" />
+                                                                                        </svg>
+                                                                                    </button>
                                                 </form>
                                                 <form method="post" data-confirm-message="Reset the password for <?= htmlspecialchars(($admin['fullname'] ?: $admin['phone']) . ' (' . $admin['phone'] . ')', ENT_QUOTES, 'UTF-8') ?>? A new six-digit temporary password will be generated.">
                                                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['admin_csrf_token']) ?>">
                                                     <input type="hidden" name="admin_id" value="<?= (int) $admin['id'] ?>">
                                                     <input type="hidden" name="action" value="reset_password">
-                                                    <button class="rounded-lg bg-amber-100 px-3 py-2 font-semibold text-amber-800 hover:bg-amber-200">Reset password</button>
+                                                    <button type="submit" aria-label="Reset password" title="Reset password" class="rounded-lg bg-amber-100 p-2 text-amber-800 hover:bg-amber-200 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" /></svg>
+                                                    </button>
                                                 </form>
                                                 <form method="post" data-confirm-message="Delete this admin account? This action cannot be undone.">
                                                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['admin_csrf_token']) ?>">
                                                     <input type="hidden" name="admin_id" value="<?= (int) $admin['id'] ?>">
                                                     <input type="hidden" name="action" value="delete">
-                                                    <button class="rounded-lg bg-red-50 px-3 py-2 font-semibold text-red-700 hover:bg-red-100">Delete</button>
+                                                    <button type="submit" aria-label="Delete admin" title="Delete admin" class="rounded-lg bg-red-50 p-2 text-red-700 hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-red-500">
+                                                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                                                    </button>
                                                 </form>
                                             </div>
                                         <?php else: ?>

@@ -7,8 +7,8 @@ $adminBranding = get_site_branding($pdo);
 $current_page = basename($_SERVER['PHP_SELF']);
 ?>
 <!-- Mobile Header (Fixed) -->
-<div class="md:hidden bg-slate-900 text-white p-4 flex justify-between items-center fixed top-0 left-0 right-0 z-50">
-    <div class="flex items-center gap-2">
+<div class="md:hidden bg-slate-900 text-white p-3 sm:p-4 flex justify-between items-center gap-2 fixed top-0 left-0 right-0 z-50">
+    <div class="flex min-w-0 flex-1 items-center gap-2">
         <?php if (!empty($adminBranding['logo_path'])): ?>
             <?php render_site_brand($adminBranding, 'h-8 max-w-24', 'font-bold', '../'); ?>
         <?php else: ?>
@@ -16,7 +16,15 @@ $current_page = basename($_SERVER['PHP_SELF']);
         <?php endif; ?>
         <span class="max-w-40 truncate font-bold"><?= htmlspecialchars($adminBranding['site_name']) ?></span>
     </div>
-    <button id="sidebarToggle" class="p-2 hover:bg-slate-800 rounded-lg transition-colors">
+    <a href="logout.php" data-confirm-message="Are you sure you want to log out?"
+        class="flex shrink-0 items-center justify-center rounded-lg p-2 text-red-300 transition-colors hover:bg-slate-800 hover:text-red-200"
+        aria-label="Log out" title="Log out">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+        </svg>
+    </a>
+    <button id="sidebarToggle" class="shrink-0 rounded-lg p-2 transition-colors hover:bg-slate-800" aria-label="Open menu">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
         </svg>
@@ -28,7 +36,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
 
 <!-- Sidebar (Fixed) -->
 <aside id="sidebar"
-    class="fixed inset-y-0 left-0 w-64 bg-slate-900 text-white flex-shrink-0 z-50 transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out flex flex-col h-screen">
+    class="custom-scrollbar fixed inset-y-0 left-0 z-50 flex h-screen h-[100dvh] w-64 flex-shrink-0 flex-col overflow-y-auto overscroll-y-contain bg-slate-900 text-white transform -translate-x-full transition-transform duration-300 ease-in-out md:translate-x-0 md:overflow-hidden">
     <div class="p-6 border-b border-slate-800 hidden md:flex items-center gap-3">
         <?php if (!empty($adminBranding['logo_path'])): ?>
             <?php render_site_brand($adminBranding, 'h-9 max-w-24', 'font-bold', '../'); ?>
@@ -47,8 +55,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
         </button>
     </div>
 
-    <nav class="flex-1 p-4 space-y-1 overflow-y-auto custom-scrollbar">
-        <div class="text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em] px-4 mb-2 mt-4">Properties</div>
+    <nav class="flex-none p-4 space-y-1 overflow-visible custom-scrollbar md:min-h-0 md:flex-1 md:overflow-y-auto">
         <a href="index.php"
             class="flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all <?php echo $current_page == 'index.php' ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white'; ?>">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -162,7 +169,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
         </a>
     </nav>
 
-    <div class="p-6 border-t border-slate-800">
+    <div class="hidden shrink-0 border-t border-slate-800 p-6 md:block">
         <a href="logout.php" data-confirm-message="Are you sure you want to log out?"
             class="flex items-center gap-3 text-slate-400 hover:text-red-400 transition-colors font-medium group">
             <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor"

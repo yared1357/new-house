@@ -83,20 +83,21 @@ foreach ($status_counts as $sc) {
 <body class="bg-[#f8fafc] flex h-screen overflow-hidden">
     <?php include 'includes/sidebar.php'; ?>
 
-    <div class="flex-1 flex flex-col min-w-0 md:ml-64 transition-all duration-300">
+    <div class="flex-1 flex flex-col min-w-0 pt-16 md:ml-64 md:pt-0 transition-all duration-300">
         <!-- Dashboard Header -->
         <header
-            class="bg-white/80 backdrop-blur border-b border-gray-100 p-4 md:px-8 h-20 sticky top-0 z-20 flex items-center justify-between">
-            <div>
-                <h1 class="text-xl font-bold text-gray-900">Company Overview</h1>
+            class="min-h-20 bg-white/80 backdrop-blur border-b border-gray-100 p-3 sm:p-4 md:px-8 md:h-20 sticky top-0 z-20 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-3 md:flex md:justify-between">
+            <div class="min-w-0">
+                <h1 class="truncate text-lg sm:text-xl font-bold text-gray-900">Company Overview</h1>
                 <p class="text-xs text-gray-400">Manage LuxeEstate listings and inquiries</p>
             </div>
 
-            <div class="flex items-center gap-4">
+            <div class="contents md:flex md:items-center md:justify-end md:gap-4">
                 <!-- Notifications -->
-                <div class="relative group cursor-pointer">
-                    <div
-                        class="w-10 h-10 rounded-xl bg-gray-50 flex items-center justify-center text-gray-500 hover:bg-brand-50 hover:text-brand-600 transition-all">
+                <div class="relative group col-start-1 row-start-2 md:col-auto md:row-auto">
+                    <button type="button" aria-label="Notifications, <?= (int) $unread_messages_count ?> unread messages"
+                        aria-haspopup="true"
+                        class="relative w-10 h-10 rounded-xl bg-gray-50 flex items-center justify-center text-gray-500 hover:bg-brand-50 hover:text-brand-600 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
@@ -107,10 +108,10 @@ foreach ($status_counts as $sc) {
                                 <?= $unread_messages_count > 9 ? '9+' : $unread_messages_count ?>
                             </span>
                         <?php endif; ?>
-                    </div>
+                    </button>
                     <!-- Dropdown -->
                     <div
-                        class="absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-xl border border-gray-100 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50 p-4">
+                        class="absolute left-0 right-auto mt-2 w-[min(20rem,calc(100vw-2rem))] bg-white rounded-2xl shadow-xl border border-gray-100 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all z-50 p-4 md:left-auto md:right-0">
                         <div class="flex items-center justify-between mb-4 px-2">
                             <h3 class="font-bold text-gray-900">New Messages</h3>
                             <span
@@ -136,11 +137,12 @@ foreach ($status_counts as $sc) {
                 </div>
 
                 <a href="add_property.php"
-                    class="bg-blue-600 text-white px-5 py-2.5 rounded-xl font-bold text-sm shadow-lg shadow-blue-500/30 hover:bg-blue-700 transition-all flex items-center gap-2">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    class="col-start-2 row-start-1 bg-blue-600 text-white px-3 md:px-5 py-2.5 rounded-xl font-bold text-sm shadow-lg shadow-blue-500/30 hover:bg-blue-700 transition-all flex items-center gap-2 md:col-auto md:row-auto">
+                    <svg class="hidden h-4 w-4 md:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                     </svg>
-                    New Property
+                    <span class="md:hidden">+ New</span>
+                    <span class="hidden md:inline">New Property</span>
                 </a>
             </div>
         </header>

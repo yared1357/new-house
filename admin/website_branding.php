@@ -222,11 +222,12 @@ if ($error !== '') {
                         </fieldset>
                     <?php endforeach; ?>
                 </div>
-                <div class="flex flex-wrap justify-between gap-3 border-t border-slate-100 pt-5">
-                    <button type="button" id="reset-branding-colors" class="rounded-xl border border-slate-300 px-5 py-3 font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-200">
-                        Reset colors to defaults
+                <div class="flex flex-nowrap gap-3 border-t border-slate-100 pt-5">
+                    <button type="button" id="reset-branding-colors" class="min-w-0 flex-1 rounded-xl bg-amber-500 px-2 py-3 text-xs font-semibold text-white transition hover:bg-amber-600 focus:outline-none focus:ring-4 focus:ring-amber-200 sm:px-5 sm:text-sm">
+                        <span class="sm:hidden">Reset defaults</span>
+                        <span class="hidden sm:inline">Reset colors to defaults</span>
                     </button>
-                    <button type="submit" class="rounded-xl bg-blue-600 px-6 py-3 font-bold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200">Save Branding</button>
+                    <button type="submit" class="min-w-0 flex-1 rounded-xl bg-blue-600 px-2 py-3 text-xs font-bold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200 sm:px-6 sm:text-sm">Save Branding</button>
                 </div>
             </form>
         </div>
